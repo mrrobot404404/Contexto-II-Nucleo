@@ -16,6 +16,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - COMPROBADO (transcripción de consola aportada): ciclo sintético 9/9 escenarios y 2/2 hashes, con autorización fixture; no acredita integración productiva ni ciclo PostgreSQL posterior completo.
 - COMPROBADO (GitHub): implementación de Approval Queue y Telegram en `baaab11`; CI completo exitoso ([ejecución 46979143951](https://github.com/mrrobot404404/Contexto-II-Nucleo/actions/runs/46979143951)).
 - COMPROBADO EN TRANSCRIPCIÓN APORTADA POR ALAN (02 dic 2026, 22:48:36 UTC): primera aprobación humana desde Telegram de solicitud ficticia de 5,001 centavos MXN en laboratorio independiente `nucleo-telegram-lab`. HTTP 202, `/status` mostró 0 pendientes y 1 aprobada; consulta PostgreSQL confirmó una decisión APPROVED, actor Telegram y coincidencia de payload_hash (`t`). No es una aprobación de ejecución ni acredita producción. Evidencia y límites en [Semana 3](docs/SEMANA-3.md).
+- COMPROBADO EN TRANSCRIPCIONES APORTADAS POR ALAN (02 dic 2026): pruebas manuales de aprobación, rechazo, expiración simulada y persistencia tras reiniciar el bot completadas. Telegram `/status`: 0 PENDING, 1 APPROVED, 1 REJECTED, 1 EXPIRED, 0 SUPERSEDED. Consulta PostgreSQL: tres filas, dos decisiones humanas con hashes coincidentes; EXPIRED sin decisión humana. El bot fue iniciado en segundo plano; operación continua no acreditada. Auditoría independiente pendiente.
 - Adaptador Ollama/LLM existente, integración real pendiente.
 - COMPROBADO (transcripción de consola): enlace directo entre nodos, transferencia bidireccional e integridad de archivo; PC oficina candidata, no certificada.
 - REPORTADO (Gemini Rev.03): TP-02 a TP-05 entregados como documentación/propuestas; FF-01 a FF-04 abiertos.
@@ -29,7 +30,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - Regla de mantenimiento: solo Alan y DeepSeek pueden modificar este archivo, salvo autorización explícita de Alan para una actualización concreta. Esta actualización documental fue autorizada expresamente; no altera las atribuciones permanentes.
 
 ## 3. Siguiente trabajo (pendiente, no autorizado automáticamente)
-1. Completar pruebas manuales de rechazo, expiración y persistencia tras reinicio en laboratorio; auditoría independiente de seguridad y calidad. CI de `baaab11` y primera aprobación manual ya acreditados; no repetir sin motivo.
+1. Auditoría independiente de seguridad y calidad por Claude ([encargo](handoffs/SEMANA-3-CLAUDE.md)); CI y pruebas funcionales manuales de aprobación, rechazo, expiración simulada y persistencia tras reinicio del bot acreditados. No repetir sin razón técnica.
 2. Confirmar contrato normativo de reanudación tras aprobación, política de ausencia/TTL y programación del digest. Conexión Telegram probada exclusivamente con solicitud sintética; servicio permanente y uso con datos reales requieren autorización específica.
 3. Registrar/atender P1 de Bala: presupuesto global de hilos y fidelidad UTF-8; recuperar manifiesto v0.6 y acreditar rollback.
 4. Recuperar FF-01 (contrato v0.5), FF-02 (propuesta organizacional), FF-03 (integridad REV04); FF-04 queda para decisión económica humana.
@@ -40,6 +41,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 ## 4. Índice de contexto compartido
 - [Roles y contingencia](roles.md)
 - [Entrega técnica Semana 3](docs/SEMANA-3.md)
+- [Encargo de auditoría independiente Semana 3](handoffs/SEMANA-3-CLAUDE.md)
 - [README técnico](README.md)
 - [Consolidado histórico semanas 1–2](Contexto-II-Nucleo-semanas-1-2.md)
 - [Ronda 01 histórica](handoffs/R01.md)

@@ -1,5 +1,5 @@
 # Semana 3 — Approval Queue y Telegram (laboratorio)
-Fecha: 2026-12-02. Responsable: GPT, sustitución temporal de Codex expresamente autorizada por Alan. Base: 4f027796. Estado: CI exitoso para `baaab11`; primera aprobación Telegram verificada mediante transcripción aportada por Alan en laboratorio aislado. Auditoría independiente de seguridad pendiente; no desplegado en producción.
+Fecha: 2026-12-02. Responsable: GPT, sustitución temporal de Codex expresamente autorizada por Alan. Base: 4f027796. Estado: CI exitoso para `baaab11`; aprobación, rechazo, expiración simulada y persistencia tras reinicio del bot verificadas mediante transcripciones aportadas por Alan en laboratorio aislado. Auditoría independiente de seguridad pendiente; no desplegado en producción.
 
 ## Alcance implementado
 - Creación PENDING conserva el intake y PostgresStore.submit, la clave idempotente y el outbox existentes.
@@ -33,4 +33,37 @@ Gateway ejecutable: python -m adapters.telegram_approval --connect. Requiere per
 - PostgreSQL: una fila resultante del JOIN de approval_requests y approval_decisions; estado APPROVED, decisión APPROVED, actor telegram:[ID omitido], `decided_at` 2026-12-02 22:48:36.250984+00, `hash_valido = t` (igualdad entre los hashes registrados; no recálculo independiente).
 - La prueba registra una decisión, no un gasto ni una ejecución. No se publican tokens ni identificadores personales. Bot detenido según retorno al prompt; no acreditado como servicio continuo.
 
-**Pendientes:** rechazo manual, expiración manual, reinicio/persistencia, verificación independiente de cadena de auditoría de esta ejecución, revisión de seguridad, digest programado, reanudación normativa y despliegue productivo. No se confunden con las pruebas automatizadas exitosas.
+**Pendientes tras primera aprobación:** rechazo manual, expiración manual y reinicio/persistencia (cerrados en la siguiente sección); verificación independiente de cadena de auditoría, revisión de seguridad, digest programado, reanudación normativa y despliegue productivo.
+
+## Cierre de pruebas funcionales manuales — 2026-12-02
+
+Fuente: mensajes de Telegram y transcripciones de terminal aportados por Alan. Código de laboratorio: baaab11. Reinicio del bot en segundo plano mediante docker run -d, con identificador de contenedor devuelto. Sin comprobación independiente de uptime ni reinicio del servidor/BD.
+
+Resultado de Telegram /status:
+```text
+PENDING: 0
+APPROVED: 1
+REJECTED: 1
+EXPIRED: 1
+SUPERSEDED: 0
+```
+Consulta ejecutada por Alan en la base independiente:
+```sql
+SELECT r.estado,d.decision,(r.payload_hash=d.payload_hash) AS hash_valido
+FROM nucleo_lab.approval_requests r
+LEFT JOIN nucleo_lab.approval_decisions d USING (approval_id)
+ORDER BY r.estado;
+```
+Salida aportada:
+```text
+  estado  | decision | hash_valido
+----------+----------+-------------
+ APPROVED | APPROVED | t
+ EXPIRED  |          |
+ REJECTED | REJECTED | t
+(3 rows)
+```
+
+DICTAMEN funcional: satisfechos los casos observados. La caducidad es simulada por ajuste de expires_at, no espera natural de 24 h; no se recibió aquí la salida del UPDATE. Persistencia demostrada a través del reinicio del proceso bot, no del servidor o PostgreSQL. Igualdad de hashes persistidos, no recálculo independiente del payload. La fila EXPIRED carece de decisión humana, conforme al resultado esperado. No es certificación de seguridad ni autorización productiva.
+
+Pendientes: auditoría Claude, verificación de integridad de cadena de esta ejecución, pruebas de operación continua, contrato de reanudación, TTL de contingencia, digest automático. Bot iniciado en segundo plano; no se acredita servicio permanente. No registrar secretos ni identificadores personales.
