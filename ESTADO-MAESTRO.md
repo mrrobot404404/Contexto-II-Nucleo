@@ -5,13 +5,16 @@
 **Actualización:** GPT, por autorización expresa de Alan para actualizar directamente main.
 **Repositorio oficial:** mrrobot404404/Contexto-II-Nucleo
 
+## 0. REGLAS DEL JUEGO (LECTURA OBLIGATORIA)
+Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.md](./roles.md), documento oficial de roles, límites y contingencia. Alan autorizó expresamente a GPT a sustituir temporalmente a Codex para implementar la semana 3 en laboratorio. No cambia la arquitectura ni los roles permanentes.
+
 ## 1. Estado ejecutivo
 - Fase de trabajo: semana 3, exclusivamente laboratorio en el alcance técnico aquí acreditado.
 - COMPROBADO (repositorio): código base de semanas 1–2, FastAPI, PostgreSQL/pgvector, FSM, reservas, adaptadores, migraciones, pruebas y CI. Los tres commits hasta c5e9386 tienen CI exitoso.
 - REPORTADO (R01): 45 pruebas superadas; no se ha cotejado aquí el conteo individual de logs.
 - REPORTADO (consola y auditoría Claude): Bala v0.7.1 validado con 29/29 pruebas; auditoría independiente condicionada a simulación/laboratorio. No autoriza motores reales ni producción.
 - COMPROBADO (transcripción de consola aportada): ciclo sintético 9/9 escenarios y 2/2 hashes, con autorización fixture; no acredita integración productiva ni ciclo PostgreSQL posterior completo.
-- COMPROBADO (código Git): Approval Queue parcial (estados, TTL, persistencia inicial); adaptador Ollama/LLM presente, sin integración real acreditada. Telegram no localizado en el árbol revisado.
+- Semana 3: implementación de decisiones y expiración de Approval Queue, adaptador Telegram opt-in y pruebas añadidas en este cambio. CI nuevo pendiente de confirmación; no desplegado. Adaptador Ollama/LLM existente, integración real pendiente.
 - COMPROBADO (transcripción de consola): enlace directo entre nodos, transferencia bidireccional e integridad de archivo; PC oficina candidata, no certificada.
 - REPORTADO (Gemini Rev.03): TP-02 a TP-05 entregados como documentación/propuestas; FF-01 a FF-04 abiertos.
 
@@ -24,8 +27,8 @@
 - Regla de mantenimiento: solo Alan y DeepSeek pueden modificar este archivo, salvo autorización explícita de Alan para una actualización concreta. Esta actualización documental fue autorizada expresamente; no altera las atribuciones permanentes.
 
 ## 3. Siguiente trabajo (pendiente, no autorizado automáticamente)
-1. Completar Approval Queue y pruebas de decisión, expiración e idempotencia.
-2. Diseñar Telegram con simulación y autorización específica antes de conexión real.
+1. Verificar CI de Approval Queue y Telegram; someter a auditoría independiente y probar en laboratorio aislado.
+2. Confirmar contrato normativo de reanudación tras aprobación, política de ausencia/TTL y programación del digest; conexión real Telegram requiere autorización específica.
 3. Registrar/atender P1 de Bala: presupuesto global de hilos y fidelidad UTF-8; recuperar manifiesto v0.6 y acreditar rollback.
 4. Recuperar FF-01 (contrato v0.5), FF-02 (propuesta organizacional), FF-03 (integridad REV04); FF-04 queda para decisión económica humana.
 5. Cotejar contrato Núcleo–Bala, fencing, recibos, idempotencia y prueba integral PostgreSQL; incorporar Watchdog conforme a mandato.
@@ -33,6 +36,8 @@
 7. Proponer protección de main con nucleo-ci; no cambiar configuraciones unilateralmente.
 
 ## 4. Índice de contexto compartido
+- [Roles y contingencia](roles.md)
+- [Entrega técnica Semana 3](docs/SEMANA-3.md)
 - [README técnico](README.md)
 - [Consolidado histórico semanas 1–2](Contexto-II-Nucleo-semanas-1-2.md)
 - [Ronda 01 histórica](handoffs/R01.md)
@@ -42,4 +47,4 @@
 - [Consolidado Gemini](docs/consolidados/GEMINI-REV03.md)
 - [Infraestructura y conectividad](docs/INFRAESTRUCTURA.md)
 
-**Límite:** esta revisión documenta avances; no ejecuta despliegues, integra motores, modifica permisos ni concede nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.
+**Límite:** código de laboratorio incorporado por autorización expresa. No se ejecutan despliegues, migraciones sobre Bala Server, conexiones Telegram reales, gastos ni motores reales; no se conceden nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.
