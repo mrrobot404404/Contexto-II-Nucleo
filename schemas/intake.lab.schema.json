@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["event", "intent"],
+  "additionalProperties": false,
+  "properties": {
+    "event": {"type": "object"},
+    "intent": {
+      "type": "object",
+      "required": ["irreversible", "facts"],
+      "additionalProperties": false,
+      "properties": {
+        "irreversible": {"type": "boolean"},
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "flujo_recurrente": {"type": "boolean"},
+            "flujo_en_mandato": {"type": "boolean"},
+            "cambio_material_objetivo": {"type": "boolean"},
+            "cambio_material_entregable": {"type": "boolean"},
+            "obligacion_externa": {"type": "boolean"},
+            "obligacion_preautorizada": {"type": "boolean"},
+            "cambio_prioridad_interproyecto": {"type": "boolean"},
+            "cancela_proyecto": {"type": "boolean"},
+            "suprime_proyecto": {"type": "boolean"},
+            "cambia_invariantes": {"type": "boolean"},
+            "cambia_identidad": {"type": "boolean"},
+            "cambia_seguridad": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  }
+}

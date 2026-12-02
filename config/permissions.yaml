@@ -1,0 +1,6 @@
+# Configuración de laboratorio. TODO(v0.5): cargar el catálogo autorizado.
+version: 1
+actions:
+  lab.record: [executor]
+  bus.task.state_changed: [core]
+  bus.approval.decided: [policy, human_gateway]
