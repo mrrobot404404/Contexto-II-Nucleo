@@ -14,7 +14,9 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - REPORTADO (R01): 45 pruebas superadas; no se ha cotejado aquí el conteo individual de logs.
 - REPORTADO (consola y auditoría Claude): Bala v0.7.1 validado con 29/29 pruebas; auditoría independiente condicionada a simulación/laboratorio. No autoriza motores reales ni producción.
 - COMPROBADO (transcripción de consola aportada): ciclo sintético 9/9 escenarios y 2/2 hashes, con autorización fixture; no acredita integración productiva ni ciclo PostgreSQL posterior completo.
-- Semana 3: implementación de decisiones y expiración de Approval Queue, adaptador Telegram opt-in y pruebas añadidas en este cambio. CI nuevo pendiente de confirmación; no desplegado. Adaptador Ollama/LLM existente, integración real pendiente.
+- COMPROBADO (GitHub): implementación de Approval Queue y Telegram en `baaab11`; CI completo exitoso ([ejecución 46979143951](https://github.com/mrrobot404404/Contexto-II-Nucleo/actions/runs/46979143951)).
+- COMPROBADO EN TRANSCRIPCIÓN APORTADA POR ALAN (02 dic 2026, 22:48:36 UTC): primera aprobación humana desde Telegram de solicitud ficticia de 5,001 centavos MXN en laboratorio independiente `nucleo-telegram-lab`. HTTP 202, `/status` mostró 0 pendientes y 1 aprobada; consulta PostgreSQL confirmó una decisión APPROVED, actor Telegram y coincidencia de payload_hash (`t`). No es una aprobación de ejecución ni acredita producción. Evidencia y límites en [Semana 3](docs/SEMANA-3.md).
+- Adaptador Ollama/LLM existente, integración real pendiente.
 - COMPROBADO (transcripción de consola): enlace directo entre nodos, transferencia bidireccional e integridad de archivo; PC oficina candidata, no certificada.
 - REPORTADO (Gemini Rev.03): TP-02 a TP-05 entregados como documentación/propuestas; FF-01 a FF-04 abiertos.
 
@@ -27,8 +29,8 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - Regla de mantenimiento: solo Alan y DeepSeek pueden modificar este archivo, salvo autorización explícita de Alan para una actualización concreta. Esta actualización documental fue autorizada expresamente; no altera las atribuciones permanentes.
 
 ## 3. Siguiente trabajo (pendiente, no autorizado automáticamente)
-1. Verificar CI de Approval Queue y Telegram; someter a auditoría independiente y probar en laboratorio aislado.
-2. Confirmar contrato normativo de reanudación tras aprobación, política de ausencia/TTL y programación del digest; conexión real Telegram requiere autorización específica.
+1. Completar pruebas manuales de rechazo, expiración y persistencia tras reinicio en laboratorio; auditoría independiente de seguridad y calidad. CI de `baaab11` y primera aprobación manual ya acreditados; no repetir sin motivo.
+2. Confirmar contrato normativo de reanudación tras aprobación, política de ausencia/TTL y programación del digest. Conexión Telegram probada exclusivamente con solicitud sintética; servicio permanente y uso con datos reales requieren autorización específica.
 3. Registrar/atender P1 de Bala: presupuesto global de hilos y fidelidad UTF-8; recuperar manifiesto v0.6 y acreditar rollback.
 4. Recuperar FF-01 (contrato v0.5), FF-02 (propuesta organizacional), FF-03 (integridad REV04); FF-04 queda para decisión económica humana.
 5. Cotejar contrato Núcleo–Bala, fencing, recibos, idempotencia y prueba integral PostgreSQL; incorporar Watchdog conforme a mandato.
@@ -47,4 +49,4 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - [Consolidado Gemini](docs/consolidados/GEMINI-REV03.md)
 - [Infraestructura y conectividad](docs/INFRAESTRUCTURA.md)
 
-**Límite:** código de laboratorio incorporado por autorización expresa. No se ejecutan despliegues, migraciones sobre Bala Server, conexiones Telegram reales, gastos ni motores reales; no se conceden nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.
+**Límite:** código y prueba Telegram de laboratorio autorizados; Alan creó un entorno Docker independiente en Bala Server con migración exitosa y conexión Telegram real sobre datos ficticios. Sin despliegue productivo, modificación de la base operativa, gasto autorizado por la prueba ni motores reales. No se conceden nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.

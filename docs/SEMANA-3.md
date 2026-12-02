@@ -1,5 +1,5 @@
 # Semana 3 — Approval Queue y Telegram (laboratorio)
-Fecha: 2026-12-02. Responsable: GPT, sustitución temporal de Codex expresamente autorizada por Alan. Base: 4f027796. Estado: implementación en revisión; CI y auditoría independiente pendientes al momento de redactar. No desplegado.
+Fecha: 2026-12-02. Responsable: GPT, sustitución temporal de Codex expresamente autorizada por Alan. Base: 4f027796. Estado: CI exitoso para `baaab11`; primera aprobación Telegram verificada mediante transcripción aportada por Alan en laboratorio aislado. Auditoría independiente de seguridad pendiente; no desplegado en producción.
 
 ## Alcance implementado
 - Creación PENDING conserva el intake y PostgresStore.submit, la clave idempotente y el outbox existentes.
@@ -21,3 +21,16 @@ CI usa entorno PostgreSQL efímero. Comandos existentes: uv run --locked ruff ch
 
 ## Operación futura (solo autorización separada)
 Gateway ejecutable: python -m adapters.telegram_approval --connect. Requiere perfil lab, secreto policy, archivos telegram-token y telegram-callback-key (mínimo 32 bytes), NUCLEO_TELEGRAM_USER_ID. No publicar secretos. Para operar sin Telegram, llamar ApprovalQueue desde proceso policy de laboratorio. No se activa en Docker Compose automáticamente.
+
+## Evidencia de primera aprobación — 02 de diciembre de 2026
+
+**Fuente:** transcripciones de terminal y respuesta Telegram aportadas por Alan. No se accedió directamente al servidor ni a la cuenta Telegram desde GPT.
+
+- GitHub Actions: [CI completo exitoso del commit baaab11](https://github.com/mrrobot404404/Contexto-II-Nucleo/actions/runs/46979143951).
+- Entorno independiente `nucleo-telegram-lab`: PostgreSQL healthy, migración exitosa (exit 0), API en puerto local separado; clon del commit `baaab11`.
+- Solicitud ficticia de presupuesto por 5,001 centavos MXN: HTTP 202, reserva PRESUPUESTO, ID `b5ce279e-b120-5876-b1c2-20e4b8397a91`.
+- Telegram `/status`: PENDING 0, APPROVED 1, REJECTED 0, EXPIRED 0, SUPERSEDED 0.
+- PostgreSQL: una fila resultante del JOIN de approval_requests y approval_decisions; estado APPROVED, decisión APPROVED, actor telegram:[ID omitido], `decided_at` 2026-12-02 22:48:36.250984+00, `hash_valido = t` (igualdad entre los hashes registrados; no recálculo independiente).
+- La prueba registra una decisión, no un gasto ni una ejecución. No se publican tokens ni identificadores personales. Bot detenido según retorno al prompt; no acreditado como servicio continuo.
+
+**Pendientes:** rechazo manual, expiración manual, reinicio/persistencia, verificación independiente de cadena de auditoría de esta ejecución, revisión de seguridad, digest programado, reanudación normativa y despliegue productivo. No se confunden con las pruebas automatizadas exitosas.
