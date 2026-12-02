@@ -1,18 +1,45 @@
 # CONTEXTO II — ESTADO MAESTRO DEL PROYECTO
-**Última actualización:** 02 de diciembre de 2026
-**Responsable:** Alan Gibrán Angulo Conde
-**Director Técnico:** DeepSeek
+**Última actualización:** 2026-12-02
+**Autoridad final y responsable:** Alan Gibrán Angulo Conde
+**Director Técnico:** DeepSeek (según estado maestro previo)
+**Actualización:** GPT, por autorización expresa de Alan para actualizar directamente main.
+**Repositorio oficial:** mrrobot404404/Contexto-II-Nucleo
 
-## 1. ESTADO ACTUAL
-- **Fase:** Semana 3 (Aprobaciones, Telegram y Bala).
-- **Código Base (Semanas 1-2):** Validado con 45 pruebas y CI exitoso.
-- **Repositorio Oficial:** `mrrobot404404/Contexto-II-Nucleo`
+## 1. Estado ejecutivo
+- Fase de trabajo: semana 3, exclusivamente laboratorio en el alcance técnico aquí acreditado.
+- COMPROBADO (repositorio): código base de semanas 1–2, FastAPI, PostgreSQL/pgvector, FSM, reservas, adaptadores, migraciones, pruebas y CI. Los tres commits hasta c5e9386 tienen CI exitoso.
+- REPORTADO (R01): 45 pruebas superadas; no se ha cotejado aquí el conteo individual de logs.
+- REPORTADO (consola y auditoría Claude): Bala v0.7.1 validado con 29/29 pruebas; auditoría independiente condicionada a simulación/laboratorio. No autoriza motores reales ni producción.
+- COMPROBADO (transcripción de consola aportada): ciclo sintético 9/9 escenarios y 2/2 hashes, con autorización fixture; no acredita integración productiva ni ciclo PostgreSQL posterior completo.
+- COMPROBADO (código Git): Approval Queue parcial (estados, TTL, persistencia inicial); adaptador Ollama/LLM presente, sin integración real acreditada. Telegram no localizado en el árbol revisado.
+- COMPROBADO (transcripción de consola): enlace directo entre nodos, transferencia bidireccional e integridad de archivo; PC oficina candidata, no certificada.
+- REPORTADO (Gemini Rev.03): TP-02 a TP-05 entregados como documentación/propuestas; FF-01 a FF-04 abiertos.
 
-## 2. ¿QUÉ SIGUE? (Semana 3)
-1. Implementar la Approval Queue (Estados: PENDING, APPROVED, REJECTED, EXPIRED, SUPERSEDED).
-2. Crear el Bot de Telegram (Aprobaciones con botones y Digest diario).
-3. Integrar el adaptador de LLM (Ollama/APIs) en el Núcleo.
+## 2. Gobernanza y decisiones vigentes
+- Alan conserva autoridad final; Núcleo gobierna y Bala ejecuta dentro del mandato y privilegio mínimo.
+- Se preservan los presupuestos registrados como decisiones de Alan en handoffs/R01.md: 300 MXN/mes, 50 MXN/tarea y 100 MXN de exposición. No constituyen autorización para gastos nuevos en este encargo.
+- Cinco identidades técnicas: core, policy, executor, verifier, audit. No equivalen a áreas empresariales ni agentes de IA.
+- La arquitectura de laboratorio no sustituye el contrato normativo íntegro v0.5.
+- NEXO: abierto, sin autorización de implementación. No mezclar ERP, NASAKI, Bala y Núcleo ni sus datos.
+- Regla de mantenimiento: solo Alan y DeepSeek pueden modificar este archivo, salvo autorización explícita de Alan para una actualización concreta. Esta actualización documental fue autorizada expresamente; no altera las atribuciones permanentes.
 
-## 3. REGLAS
-- Solo Alan y DeepSeek pueden modificar este archivo.
-- Los demás agentes solo pueden LEERLO para sincronizar su contexto.
+## 3. Siguiente trabajo (pendiente, no autorizado automáticamente)
+1. Completar Approval Queue y pruebas de decisión, expiración e idempotencia.
+2. Diseñar Telegram con simulación y autorización específica antes de conexión real.
+3. Registrar/atender P1 de Bala: presupuesto global de hilos y fidelidad UTF-8; recuperar manifiesto v0.6 y acreditar rollback.
+4. Recuperar FF-01 (contrato v0.5), FF-02 (propuesta organizacional), FF-03 (integridad REV04); FF-04 queda para decisión económica humana.
+5. Cotejar contrato Núcleo–Bala, fencing, recibos, idempotencia y prueba integral PostgreSQL; incorporar Watchdog conforme a mandato.
+6. Optimizar PC oficina, medir RAM disponible, definir límites operativos; motores reales solo con autorización separada.
+7. Proponer protección de main con nucleo-ci; no cambiar configuraciones unilateralmente.
+
+## 4. Índice de contexto compartido
+- [README técnico](README.md)
+- [Consolidado histórico semanas 1–2](Contexto-II-Nucleo-semanas-1-2.md)
+- [Ronda 01 histórica](handoffs/R01.md)
+- [Relevo de actualización 2026-12-02](handoffs/ACTUALIZACION-2026-12-02.md)
+- [Estado técnico y evidencias](docs/ESTADO-TECNICO.md)
+- [Auditoría Claude](docs/auditorias/CLAUDE-BALA-V071.md)
+- [Consolidado Gemini](docs/consolidados/GEMINI-REV03.md)
+- [Infraestructura y conectividad](docs/INFRAESTRUCTURA.md)
+
+**Límite:** esta revisión documenta avances; no ejecuta despliegues, integra motores, modifica permisos ni concede nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.
