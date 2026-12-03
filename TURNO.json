@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0002",
   "agent": "GPT/Codex",
   "session": "agenda-autorizaciones-r02",
@@ -8,7 +8,7 @@
   "scope": "Solo PENDIENTES-ALAN.md",
   "work_branch": "docs/agenda-decisiones-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T04:44:50.421Z",
-  "expires_at": "2026-12-03T05:44:50.421Z",
-  "evidence": "Autorización expresa del usuario para modificar agenda en esta conversación."
+  "updated_at": "2026-12-03T04:46:59.406Z",
+  "expires_at": null,
+  "evidence": "Entrega de agenda R02: PR #2, commit 682b28f1190a5ab9e1d4d0738b77abff5bc96cd5, un archivo, cinco IDs abiertos y un cierre histórico conservados; contenido exacto releído. Integración pendiente de CI/revisión; entrega completa en rama docs/agenda-decisiones-r02, sin cambios locales pendientes. CI: [{\"id\":47037702013,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47037692332,\"status\":\"in_progress\",\"conclusion\":null}]. Sin nuevas decisiones marcadas."
 }
