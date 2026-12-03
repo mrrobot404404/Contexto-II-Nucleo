@@ -5,7 +5,7 @@ import argparse
 import json
 import subprocess
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 REF = "refs/heads/coord/turno"
@@ -65,7 +65,7 @@ def main() -> None:
     p.add_argument("--minutes", type=int, default=60)
     a = p.parse_args()
     parent, state = read(a.remote)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     status = effective(state, now)
     if a.command == "status":
         print(json.dumps({**state, "effective_status": status, "state_commit": parent}, indent=2, ensure_ascii=False))

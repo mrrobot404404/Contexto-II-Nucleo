@@ -17,7 +17,7 @@
 6. Si el agente carece de acceso, entrega al publicador o a Alan un relevo con esos datos; no solicitar credenciales. No suponer que los chats externos se sincronizan solos.
 
 ## Exclusión implementada
-El publicador puede operar desde un clon con sus credenciales Git ya autorizadas y Python 3.10+. Sin nuevas API keys por agente:
+El publicador puede operar desde un clon con sus credenciales Git ya autorizadas y Python 3.12 (versión del proyecto). Sin nuevas API keys por agente:
 
     python coordination/turno.py status
     python coordination/turno.py acquire --agent GPT --session SESION-01 --task "Encargo" --scope "Archivos autorizados" --branch trabajo/encargo --base SHA_COMPLETO
@@ -31,4 +31,4 @@ Sustituir ejemplos por valores reales. El script crea un commit hijo del estado 
 Al iniciar este encargo main aparecía protected=false. La consulta de rulesets devolvió HTTP 403: requiere GitHub Pro o repositorio público. No se adquiere plan ni se expone el repositorio. No hay una regla técnica que obligue a todo escritor con credenciales a respetar el candado. Hasta que Alan restrinja escritura a un único publicador y su cuenta propietaria, la exclusión se aplica a las transiciones del candado, no a pushes arbitrarios. Las copias locales y lecturas/chats externos no son observables. El publicador debe rechazar entregas sin turno; no conceder escritura a agentes de lectura. Pendiente ALAN-05. No afirmar protección de main ni sincronización automática de interacciones invisibles.
 
 ## Evidencia de validación local
-Con un repositorio Git bare temporal: exactamente un ganador entre dos commits hijos concurrentes; segunda adquisición y sesión ajena rechazadas; señal y cierre requieren identidad y cierre con evidencia; expiración no libera y recuperación exige evidencia. Cuatro grupos de pruebas pasaron localmente. No son prueba de protección de main en GitHub ni de ejecución de CI del código de Núcleo.
+Con un repositorio Git bare temporal: exactamente un ganador entre dos commits hijos concurrentes; segunda adquisición y sesión ajena rechazadas; señal y cierre requieren identidad y cierre con evidencia; expiración no libera y recuperación exige evidencia. Cuatro grupos de pruebas pasaron localmente. Blob Git del script probado: e6449748fb80fe6d87cfd8095850bee323ab5b67. No son prueba de protección de main en GitHub ni de ejecución de CI del código de Núcleo.
