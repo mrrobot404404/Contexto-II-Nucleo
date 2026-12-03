@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0002",
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0003",
   "agent": "GPT/Codex",
-  "session": "agenda-autorizaciones-r02",
-  "task": "Agenda con autorizaciones, destinatarios y respuestas",
-  "scope": "Solo PENDIENTES-ALAN.md",
+  "session": "agenda-lista-simple",
+  "task": "Simplificar agenda a lista accionable",
+  "scope": "PENDIENTES-ALAN.md en PR #2",
   "work_branch": "docs/agenda-decisiones-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T04:46:59.406Z",
-  "expires_at": null,
-  "evidence": "Entrega de agenda R02: PR #2, commit 682b28f1190a5ab9e1d4d0738b77abff5bc96cd5, un archivo, cinco IDs abiertos y un cierre histórico conservados; contenido exacto releído. Integración pendiente de CI/revisión; entrega completa en rama docs/agenda-decisiones-r02, sin cambios locales pendientes. CI: [{\"id\":47037702013,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47037692332,\"status\":\"in_progress\",\"conclusion\":null}]. Sin nuevas decisiones marcadas."
+  "updated_at": "2026-12-03T04:49:50.145Z",
+  "expires_at": "2026-12-03T05:49:50.145Z",
+  "evidence": "Solicitud de Alan: lista de pendientes simple."
 }
