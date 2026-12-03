@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 from typing import cast
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from asyncpg import Pool, Record
 
@@ -58,27 +58,29 @@ class ApprovalQueue:
         return [_read(row) for row in rows]
 
     async def decide(
-        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str
+        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
+        attempt_id: UUID | None = None,
     ) -> ApprovalState:
         if decision not in (ApprovalState.APPROVED, ApprovalState.REJECTED):
             raise ValueError("Decisión humana inválida")
         if not actor or len(actor) > 128 or actor.startswith("system:"):
             raise ValueError("Actor inválido")
-        return await self._resolve(approval_id, expected_hash, decision, actor)
+        return await self._resolve(approval_id, expected_hash, decision, actor, attempt_id)
 
     async def _resolve(
-        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str
+        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
+        attempt_id: UUID | None = None,
     ) -> ApprovalState:
         item = await self.get(approval_id)
         if item is None or item.payload_hash != expected_hash:
             raise Conflict("Solicitud inexistente o hash distinto")
         result = await self.pool.fetchval(
-            "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5)",
+            "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6)",
             approval_id,
             expected_hash,
             item.checked_payload(),
             decision.value,
-            actor,
+            actor, attempt_id or uuid4(),
         )
         if result not in {state.value for state in ApprovalState}:
             raise Conflict(f"Decisión no aplicada: {result}")
@@ -121,7 +123,7 @@ class ApprovalQueue:
     async def notices(self) -> list[tuple[UUID, str]]:
         rows = await self.pool.fetch(
             """SELECT approval_id,body FROM nucleo_lab.resume_notices
-               WHERE sent_at IS NULL ORDER BY approval_id LIMIT 100"""
+               WHERE sent_at IS NULL ORDER BY approval_id"""
         )
         return [(UUID(str(row["approval_id"])), str(row["body"])) for row in rows]
 

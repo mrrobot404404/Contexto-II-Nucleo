@@ -9,15 +9,16 @@ import hmac
 import os
 import random
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol, cast
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 import asyncpg
 import httpx
 
 from adapters.postgres_approval import Approval, ApprovalQueue
+from adapters.telegram_deliveries import Deliveries
 from config.settings import Settings
 from core.approval import ApprovalState
 from core.data import Conflict, Document
@@ -29,7 +30,8 @@ class Queue(Protocol):
     async def expire_due(self) -> int: ...
     async def digest(self) -> dict[str, int]: ...
     async def decide(
-        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str
+        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
+        attempt_id: UUID | None = None,
     ) -> ApprovalState: ...
 
 
@@ -45,6 +47,14 @@ class Transport(Protocol):
 
 class TelegramUnavailable(RuntimeError):
     """Transporte no confirmado, sin detalles de credenciales."""
+
+
+class RetryableSend(TelegramUnavailable):
+    """El transporte pudo determinar que no se aceptó el mensaje."""
+
+    def __init__(self, delay: float = 0) -> None:
+        super().__init__("Envío pendiente")
+        self.delay = delay
 
 
 class TelegramConfigurationError(RuntimeError):
@@ -68,9 +78,22 @@ class TelegramAPI:
             return data.get("result")
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
+            if status == 429:
+                retry_after = exc.response.headers.get("Retry-After", "")
+                if not retry_after.isdecimal():
+                    try:
+                        retry_after = str(exc.response.json()["parameters"]["retry_after"])
+                    except (ValueError, TypeError, KeyError):
+                        retry_after = ""
+                raise RetryableSend(float(retry_after) if retry_after.isdecimal() else 0) from None
+            if method == "answerCallbackQuery" and status == 400:
+                if "query is too old" in exc.response.text.lower():
+                    return None
             if status not in (408, 429) and status < 500:
                 raise TelegramConfigurationError("Telegram rechazó la operación") from None
             raise TelegramUnavailable("Operación Telegram no confirmada") from None
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout):
+            raise RetryableSend() from None
         except (httpx.TransportError, ValueError):
             # No exponer URL ni token en excepciones o logs.
             raise TelegramUnavailable("Operación Telegram no confirmada") from None
@@ -79,7 +102,7 @@ class TelegramAPI:
 class Gateway:
     def __init__(
         self, queue: Queue, transport: Transport, user_id: int, key: bytes,
-        presence: Presence | None = None,
+        presence: Presence | None = None, deliveries: Deliveries | None = None,
     ) -> None:
         if user_id <= 0 or len(key) < 32:
             raise ValueError("Se requiere usuario autorizado y clave de al menos 32 bytes")
@@ -88,6 +111,7 @@ class Gateway:
         self.user_id = user_id
         self.key = key
         self.presence = presence
+        self.deliveries = deliveries
         self.sent: set[tuple[UUID, str]] = set()
 
     def callback(self, item: Approval, decision: ApprovalState) -> str:
@@ -99,43 +123,85 @@ class Gateway:
     async def send(self, text: str, **fields: object) -> None:
         await self.transport.call("sendMessage", {"chat_id": self.user_id, "text": text, **fields})
 
-    async def notify(self) -> None:
+    async def deliver(self, key: str, text: str, fields: Document,
+                      manual: int | None = None) -> str:
+        ledger = self.deliveries
+        if ledger is None:
+            await self.send(text, **fields)
+            return "SENT"
+        claim = await ledger.claim(key, manual)
+        if claim is None:
+            return await ledger.status(key) or "PENDING"
+        fence, attempts = claim
+        try:
+            result = await self.transport.call("sendMessage", {
+                "chat_id": self.user_id, "text": text, **fields,
+            })
+        except RetryableSend as exc:
+            step = (attempts - 1) % 5 + 1
+            delay = 60.0 if step == 5 else 2 ** step * (1 + random.random() / 4)
+            await ledger.finish(key, fence, "PENDING", "NOT_ACCEPTED", max(exc.delay, delay))
+            return "PENDING"
+        except TelegramUnavailable:
+            await ledger.finish(key, fence, "UNKNOWN", "ACK_LOST")
+            return "UNKNOWN"
+        except TelegramConfigurationError:
+            await ledger.finish(key, fence, "FAILED", "CONFIGURATION")
+            raise
+        message_id = result.get("message_id") if isinstance(result, dict) else None
+        if type(message_id) is not int or message_id <= 0:
+            await ledger.finish(key, fence, "UNKNOWN", "ACK_INVALID")
+            return "UNKNOWN"
+        confirmed = await ledger.finish(key, fence, "SENT", message_id=message_id)
+        return "SENT" if confirmed else "UNKNOWN"
+
+    async def notify(self, manual: int | None = None) -> None:
+        ledger = self.deliveries
+        if ledger:
+            await ledger.recover()
         if self.presence is not None:
             for approval_id, notice in await self.presence.notices():
-                await self.send(notice)
-                await self.presence.mark_notice(approval_id)
+                if manual is not None:
+                    notice = f"Consulta /pending #{manual}\n{notice}"
+                if await self.deliver(f"notice:{approval_id}", notice, {}, manual) == "SENT":
+                    await self.presence.mark_notice(approval_id)
         await self.queue.expire_due()
         pending = await self.queue.pending()
-        active = {(item.id, item.payload_hash) for item in pending}
-        self.sent.intersection_update(active)
+        self.sent.intersection_update((item.id, item.payload_hash) for item in pending)
         for item in pending:
             identity = (item.id, item.payload_hash)
-            if identity in self.sent:
+            if ledger is None and identity in self.sent:
                 continue
+            fields: Document = {}
             try:
                 payload = item.checked_payload()
             except Conflict:
-                await self.send(f"Solicitud {item.id}: integridad inválida. Sin botones.")
-                self.sent.add(identity)
-                continue
-            text = (
-                f"Solicitud LAB {item.id}\nVence: {item.expires_at.isoformat()}\n"
-                f"SHA-256: {item.payload_hash}\nPayload exacto:\n{payload}"
-            )
-            # No autorizar payload truncado ni enviar documentos demasiado extensos.
-            if len(text.encode("utf-16-le")) // 2 > 4000:
-                await self.send(f"Solicitud {item.id}: revisar localmente; payload demasiado largo.")
+                text = f"Solicitud {item.id}: integridad inválida. Sin botones."
             else:
-                await self.send(
-                    text,
-                    reply_markup={"inline_keyboard": [[
-                        {"text": "Aprobar", "callback_data": self.callback(
-                            item, ApprovalState.APPROVED)},
-                        {"text": "Rechazar", "callback_data": self.callback(
-                            item, ApprovalState.REJECTED)},
-                    ]]},
+                if ledger and not await ledger.can_notify(item.id, item.payload_hash):
+                    continue
+                text = (
+                    f"Solicitud LAB {item.id}\nVence: {item.expires_at.isoformat()}\n"
+                    f"SHA-256: {item.payload_hash}\nPayload exacto:\n{payload}"
                 )
-            self.sent.add(identity)
+                if len(text.encode("utf-16-le")) // 2 > 4000:
+                    text = f"Solicitud {item.id}: revisar localmente; payload demasiado largo."
+                else:
+                    fields["reply_markup"] = {"inline_keyboard": [[
+                        {"text": "Aprobar", "callback_data": self.callback(item, ApprovalState.APPROVED)},
+                        {"text": "Rechazar", "callback_data": self.callback(item, ApprovalState.REJECTED)},
+                    ]]}
+            if manual is not None:
+                text = f"Consulta /pending #{manual}\n{text}"
+            await self.deliver(f"request:{item.id}:{item.payload_hash}", text, fields, manual)
+            if ledger is None:
+                self.sent.add(identity)
+
+    async def reply(self, update: Document, text: str) -> None:
+        status = await self.deliver(f"reply:{update.get('update_id')}", text, {})
+        if status in ("PENDING", "IN_FLIGHT"):
+            # Reprocess this update until its durable reply is settled.
+            raise TelegramUnavailable("Respuesta pendiente")
 
     def authorized(self, sender: object, chat: object) -> bool:
         return (
@@ -166,7 +232,8 @@ class Gateway:
                 if item is None or not hmac.compare_digest(data, self.callback(item, decision)):
                     raise ValueError("Callback no coincide")
                 state = await self.queue.decide(
-                    item.id, item.payload_hash, decision, f"telegram:{self.user_id}"
+                    item.id, item.payload_hash, decision, f"telegram:{self.user_id}",
+                    uuid5(NAMESPACE_URL, f"telegram:{self.user_id}:{callback_id}"),
                 )
                 result = f"Solicitud {state.value}. No implica ejecución."
             except (Conflict, ValueError):
@@ -174,7 +241,7 @@ class Gateway:
             await self.transport.call(
                 "answerCallbackQuery", {"callback_query_id": callback_id, "text": result}
             )
-            await self.send(result)
+            await self.reply(update, result)
             return
         message = update.get("message")
         if not isinstance(message, dict) or not self.authorized(
@@ -186,24 +253,25 @@ class Gateway:
         if self.presence is not None and type(stamp) is int and 0 < stamp < 4_102_444_800:
             await self.presence.note_activity(datetime.fromtimestamp(stamp, UTC))
         if command == "/present":
-            await self.send("Presencia LAB recibida; las solicitudes deben revalidarse.")
+            await self.reply(update, "Presencia LAB recibida; las solicitudes deben revalidarse.")
             return
         if command in ("/status", "/digest"):
             await self.queue.expire_due()
             counts = await self.queue.digest()
             summary = "\n".join(f"{state.value}: {counts.get(state.value, 0)}"
                                 for state in ApprovalState)
-            await self.send("LAB — pendientes actuales y resoluciones de hoy:\n" + summary)
+            if self.deliveries:
+                summary += f"\nEntregas inciertas: {await self.deliveries.unknown_count()}"
+            await self.reply(update, "LAB — pendientes actuales y resoluciones de hoy:\n" + summary)
         elif command == "/pending":
             self.sent.clear()
-            await self.notify()
+            await self.notify(update.get("update_id"))
 
 
 @dataclass
 class PollState:
-    # Solo continuidad dentro del proceso: persistencia entre reinicios es P2 pendiente.
+    # Cursor de la sesión. El gateway PostgreSQL lo restaura antes del sondeo.
     offset: int = 0
-    sent: set[tuple[UUID, str]] = field(default_factory=set)
 
 
 def transient_database_error(exc: BaseException) -> bool:
@@ -232,6 +300,8 @@ async def poll_once(gateway: Gateway, api: Transport, state: PollState) -> None:
                 continue
             await gateway.handle(cast(Document, update))
             # Solo avanzar tras procesar la actualización.
+            if gateway.deliveries:
+                await gateway.deliveries.advance(update_id + 1)
             state.offset = update_id + 1
 
 
@@ -254,6 +324,8 @@ async def supervise(
                 raise
             failures = min(failures + 1, 6)
             delay = min(60.0, 2.0 ** failures * (1.0 + jitter() * 0.25))
+            if isinstance(exc, RetryableSend):
+                delay = max(delay, exc.delay)
             await sleep(delay)
 
 
@@ -270,11 +342,18 @@ async def run() -> None:
             async with httpx.AsyncClient(timeout=40, trust_env=False) as client:
                 api = TelegramAPI(client, token)
                 queue = ApprovalQueue(pool)
-                gateway = Gateway(queue, api, user_id, key, presence=queue)
-                gateway.sent = state.sent
-                while True:
-                    await poll_once(gateway, api, state)
-                    healthy()
+                ledger = Deliveries(pool, user_id)
+                gateway = Gateway(queue, api, user_id, key, presence=queue, deliveries=ledger)
+                # A single consumer owns getUpdates; the PG session releases the lock on loss.
+                async with pool.acquire() as owner:
+                    await owner.execute("SELECT pg_advisory_lock(80306,hashtext($1))", str(user_id))
+                    state.offset = await ledger.offset()
+                    while True:
+                        if owner.is_closed():
+                            raise ConnectionError("Sesión de sondeo interrumpida")
+                        await owner.fetchval("SELECT 1")
+                        await poll_once(gateway, api, state)
+                        healthy()
 
     # El supervisor recrea el pool y cliente al perder la conexión.
     # Un ciclo sano restablece el backoff.

@@ -2,11 +2,14 @@ import asyncio
 from collections.abc import Callable
 
 import asyncpg
+import httpx
 import pytest
 
 from adapters.telegram_approval import (
     Gateway,
     PollState,
+    RetryableSend,
+    TelegramAPI,
     TelegramConfigurationError,
     TelegramUnavailable,
     poll_once,
@@ -78,3 +81,19 @@ async def test_offset_advances_only_after_success() -> None:
     with pytest.raises(OSError):
         await poll_once(gateway, api, state)
     assert state.offset == 8
+
+
+@pytest.mark.parametrize(("status", "error"), [
+    (429, RetryableSend), (503, TelegramUnavailable), (401, TelegramConfigurationError),
+])
+async def test_http_delivery_failure_classification(status: int, error: type[Exception]) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status, json={"ok": False, "parameters": {"retry_after": 123}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        api = TelegramAPI(client, "synthetic")
+        with pytest.raises(error) as caught:
+            await api.call("sendMessage", {})
+    assert type(caught.value) is error
+    if isinstance(caught.value, RetryableSend):
+        assert caught.value.delay == 123
