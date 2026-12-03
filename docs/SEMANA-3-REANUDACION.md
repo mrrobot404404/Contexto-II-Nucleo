@@ -30,3 +30,7 @@ Los 11 casos nuevos incluyen R01 (1), R02 (4: candidato, política, mandato y pa
 ## Relevo al director técnico y auditor
 
 DeepSeek: confirmar los supuestos implementados frente al dictamen íntegro y la discrepancia normativa de TTL. Claude: auditar el commit técnico, DDL y funciones SECURITY DEFINER, permisos y concurrencia, presencia, autorización/retención atómica, fencing, recuperación y casos residuales. Se conserva la decisión humana final. No se amplía el mandato. No se repiten pruebas acreditadas salvo justificación.
+
+## Decisión humana posterior
+
+**DECISIÓN HUMANA — APROBADO EN LABORATORIO (2026-12-02).** Alan, autoridad final, declaró expresamente «Dije aprobado y te exigo modificarlo por tu ineptitud». Se registra su aprobación de la fase de reanudación post-aprobación y su decisión de continuar sin esperar el dictamen de Gemini. Alan manifestó inconformidad con GPT por sus demoras, estrés y pérdida de tiempo, agravados por entregar un enlace a un repositorio privado en vez de un archivo directamente utilizable por Gemini. Responsabilidad del incidente de entrega: GPT. La aprobación humana no constituye un dictamen independiente de seguridad; este permanece no realizado. No implica autorización de producción, despliegue, motores reales ni gastos.
