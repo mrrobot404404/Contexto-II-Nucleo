@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0011",
   "agent": "dot",
   "session": "dot-gemini-protocolo-r05",
@@ -8,7 +8,7 @@
   "scope": "Solo documentación de coordinación, sin código ni despliegue",
   "work_branch": "docs/dot-protocolo-gemini-r05",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T21:41:46.621Z",
-  "expires_at": "2026-12-03T22:11:46.621Z",
-  "evidence": ""
+  "updated_at": "2026-12-03T21:43:12.394Z",
+  "expires_at": null,
+  "evidence": "PR #11 1d0db0f673e645884c732d7bc56e37046c60f1c8, seis documentos verificados; dictamen original e índice archivados en Drive privado y verificados. CI [[47209611482,\"in_progress\",null],[47209581379,\"in_progress\",null]]. Pendientes: revisión DeepSeek, decisión Alan; agenda sin cambios. Sin código ni despliegue."
 }
