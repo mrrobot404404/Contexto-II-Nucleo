@@ -7,6 +7,9 @@ import base64
 import hashlib
 import hmac
 import os
+import random
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol, cast
 from uuid import UUID
@@ -40,6 +43,14 @@ class Transport(Protocol):
     async def call(self, method: str, payload: Document) -> object: ...
 
 
+class TelegramUnavailable(RuntimeError):
+    """Transporte no confirmado, sin detalles de credenciales."""
+
+
+class TelegramConfigurationError(RuntimeError):
+    """Fallo permanente; detener en vez de reintentar indefinidamente."""
+
+
 class TelegramAPI:
     def __init__(self, client: httpx.AsyncClient, token: str) -> None:
         self.client = client
@@ -55,9 +66,14 @@ class TelegramAPI:
             if not isinstance(data, dict) or data.get("ok") is not True:
                 raise ValueError("Respuesta Telegram no válida")
             return data.get("result")
-        except (httpx.HTTPError, ValueError):
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            if status not in (408, 429) and status < 500:
+                raise TelegramConfigurationError("Telegram rechazó la operación") from None
+            raise TelegramUnavailable("Operación Telegram no confirmada") from None
+        except (httpx.TransportError, ValueError):
             # No exponer URL ni token en excepciones o logs.
-            raise RuntimeError("Operación Telegram no confirmada") from None
+            raise TelegramUnavailable("Operación Telegram no confirmada") from None
 
 
 class Gateway:
@@ -183,32 +199,86 @@ class Gateway:
             await self.notify()
 
 
+@dataclass
+class PollState:
+    # Solo continuidad dentro del proceso: persistencia entre reinicios es P2 pendiente.
+    offset: int = 0
+    sent: set[tuple[UUID, str]] = field(default_factory=set)
+
+
+def transient_database_error(exc: BaseException) -> bool:
+    if isinstance(exc, (OSError, TimeoutError, asyncpg.PostgresConnectionError)):
+        return True
+    if isinstance(exc, asyncpg.PostgresError):
+        code = getattr(exc, "sqlstate", None)
+        return isinstance(code, str) and (
+            code.startswith("08") or code in {"57P01", "57P02", "57P03", "53300"}
+        )
+    return False
+
+
+async def poll_once(gateway: Gateway, api: Transport, state: PollState) -> None:
+    await gateway.notify()
+    updates = await api.call("getUpdates", {
+        "offset": state.offset, "timeout": 15,
+        "allowed_updates": ["message", "callback_query"],
+    })
+    if not isinstance(updates, list):
+        raise TelegramUnavailable("Actualizaciones inválidas")
+    for update in updates:
+        if isinstance(update, dict) and type(update.get("update_id")) is int:
+            update_id = int(update["update_id"])
+            if update_id < state.offset:
+                continue
+            await gateway.handle(cast(Document, update))
+            # Solo avanzar tras procesar la actualización.
+            state.offset = update_id + 1
+
+
+async def supervise(
+    session: Callable[[Callable[[], None]], Awaitable[None]],
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    jitter: Callable[[], float] = random.random,
+) -> None:
+    failures = 0
+    def healthy() -> None:
+        nonlocal failures
+        failures = 0
+
+    while True:
+        try:
+            await session(healthy)
+            healthy()
+        except Exception as exc:
+            if not (transient_database_error(exc) or isinstance(exc, TelegramUnavailable)):
+                raise
+            failures = min(failures + 1, 6)
+            delay = min(60.0, 2.0 ** failures * (1.0 + jitter() * 0.25))
+            await sleep(delay)
+
+
 async def run() -> None:
     settings = Settings()
     user_id = int(os.environ["NUCLEO_TELEGRAM_USER_ID"])
     token = settings.secret("telegram-token")
     key = settings.secret("telegram-callback-key").encode()
-    async with asyncpg.create_pool(settings.pg_url("policy"), min_size=1, max_size=2) as pool:
-        async with httpx.AsyncClient(timeout=40, trust_env=False) as client:
-            api = TelegramAPI(client, token)
-            queue = ApprovalQueue(pool)
-            gateway = Gateway(queue, api, user_id, key, presence=queue)
-            offset = 0
-            while True:
-                try:
-                    await gateway.notify()
-                    updates = await api.call("getUpdates", {
-                        "offset": offset, "timeout": 15,
-                        "allowed_updates": ["message", "callback_query"],
-                    })
-                    if not isinstance(updates, list):
-                        raise RuntimeError("Actualizaciones inválidas")
-                    for update in updates:
-                        if isinstance(update, dict) and type(update.get("update_id")) is int:
-                            await gateway.handle(cast(Document, update))
-                            offset = max(offset, int(update["update_id"]) + 1)
-                except RuntimeError:
-                    await asyncio.sleep(5)
+    pg_url = settings.pg_url("policy")
+    state = PollState()
+
+    async def session(healthy: Callable[[], None]) -> None:
+        async with asyncpg.create_pool(pg_url, min_size=1, max_size=2, timeout=10) as pool:
+            async with httpx.AsyncClient(timeout=40, trust_env=False) as client:
+                api = TelegramAPI(client, token)
+                queue = ApprovalQueue(pool)
+                gateway = Gateway(queue, api, user_id, key, presence=queue)
+                gateway.sent = state.sent
+                while True:
+                    await poll_once(gateway, api, state)
+                    healthy()
+
+    # El supervisor recrea el pool y cliente al perder la conexión.
+    # Un ciclo sano restablece el backoff.
+    await supervise(session)
 
 
 if __name__ == "__main__":

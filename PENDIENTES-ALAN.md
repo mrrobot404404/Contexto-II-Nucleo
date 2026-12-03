@@ -7,12 +7,13 @@
 ## Por hacer, en orden
 
 1. [ ] **ALAN-05 · Con el publicador autorizado: confirmar que solo él y tú conservan escritura en GitHub.** GitHub devolvió 403 para reglas de protección del repositorio privado sin Pro. No comprar plan ni hacer público el repositorio. El equipo sigue con lectura y entregas al publicador. [Registro de turno #1](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1) · [Protocolo](docs/TURNOS-Y-RELEVO.md).
-2. [ ] **ALAN-01 · Con GPT (sustitución temporal de DeepSeek): revisar dictamen técnico R03.** Alan autorizó sustitución para esta ronda; dictamen emitido, original de DeepSeek del 2 dic no recuperado. Confirmar aceptación del dictamen sustituto para cerrar encargo funcional. [Dictamen R03](docs/DICTAMEN-TECNICO-GPT-SUSTITUCION-DEEPSEEK-R03.md). No implica producción ni autorización de prueba física.
-3. [ ] **ALAN-02 · Con Gemini: recibir y revisar los dictámenes R02.** Recepción de ambos informes comprobada el 3 dic; contraste estático de GPT realizado. Queda confirmar cierre de esta acción por Alan; auditoría parcial, P1 producción y P2 abiertos, P3 trazabilidad pendiente. [Relevo de revisión](handoffs/2026-12-03-GPT-REVISION-GEMINI-R02.md). No implica aprobación productiva.
-4. [ ] **ALAN-03 · Con GPT/Codex y DeepSeek: decidir si autorizas la prueba aislada del nuevo flujo en Bala Server.** No implica autorizar producción, servicio permanente, gasto ni motores reales. [Estado Maestro](ESTADO-MAESTRO.md).
-5. [ ] **ALAN-04 · Con DeepSeek: resolver FF-04 cuando estén los datos.** Decidir o aplazar expresamente; no es autorización de gasto. [Consolidado Gemini Rev.03](docs/consolidados/GEMINI-REV03.md).
+2. [ ] **ALAN-02 · Con Gemini: recibir y revisar los dictámenes R02.** Recepción de ambos informes comprobada el 3 dic; contraste estático de GPT realizado. Queda confirmar cierre de esta acción por Alan; auditoría parcial, P1 producción y P2 abiertos, P3 trazabilidad pendiente. [Relevo de revisión](handoffs/2026-12-03-GPT-REVISION-GEMINI-R02.md). No implica aprobación productiva.
+3. [ ] **ALAN-03 · Con GPT/Codex y DeepSeek: decidir si autorizas la prueba aislada del nuevo flujo en Bala Server.** No implica autorizar producción, servicio permanente, gasto ni motores reales. [Estado Maestro](ESTADO-MAESTRO.md).
+4. [ ] **ALAN-04 · Con DeepSeek: resolver FF-04 cuando estén los datos.** Decidir o aplazar expresamente; no es autorización de gasto. [Consolidado Gemini Rev.03](docs/consolidados/GEMINI-REV03.md).
 
 ## Cerrados
+
+- [x] **ALAN-01 · Dictamen técnico sustituto GPT R03 y correcciones LAB.** Alan aprobó avanzar el 3 dic 2026 («Adelante»), tras explicación de alcance LAB. Original histórico DeepSeek no recuperado; no implica autorización de producción ni prueba física. [Dictamen R03](docs/DICTAMEN-TECNICO-GPT-SUSTITUCION-DEEPSEEK-R03.md).
 
 - [x] **ALAN-05A · Decidir si se implementa un turno único y agenda personal.** Decisión humana expresa en conversación de 2 dic 2026. Implementación del candado y registro: [issue #1](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1). La protección técnica de main no está acreditada; queda ALAN-05.
 
