@@ -5,6 +5,7 @@ import asyncpg
 import pytest
 
 from adapters.telegram_approval import (
+    Gateway,
     PollState,
     TelegramConfigurationError,
     TelegramUnavailable,
@@ -13,7 +14,7 @@ from adapters.telegram_approval import (
     transient_database_error,
 )
 from core.data import Document
-from tests.unit.test_telegram_approval import FakeAPI, FakeQueue, Gateway
+from tests.unit.test_telegram_approval import FakeAPI, FakeQueue
 
 
 async def test_reconnect_and_reset_backoff() -> None:
