@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0008",
   "agent": "GPT/Codex",
   "session": "gpt-ingenieria-lab-r04",
@@ -8,7 +8,7 @@
   "scope": "Código y pruebas aisladas en rama; sin conexiones reales, servicios, gastos o integración main",
   "work_branch": "lab/gpt-correcciones-r04",
   "base": "265a075e7e71acb8aa2d1076fc81b1f33f50b5ff",
-  "updated_at": "2026-12-03T11:42:52.700Z",
-  "expires_at": "2026-12-03T12:42:52.700Z",
-  "evidence": "Alan autorizó correcciones LAB y solicitó fecha promesa de producción."
+  "updated_at": "2026-12-03T11:44:49.780Z",
+  "expires_at": null,
+  "evidence": "PR #8 apilado sobre #7, commit 3ba1ac066f3c23f4e68da5887a5c1384c5576242. Primer incremento P2 (supervisión/reconexión y estado en proceso, tests añadidos; persistencia/ACK y P3 pendientes). Cinco archivos verificados, ajuste de import revalidado. ALAN-01 aprobación registrada, fecha objetivo condicionada 21 dic 2026 09:00 Mérida. CI: [{\"id\":47098865258,\"status\":\"queued\",\"conclusion\":null},{\"id\":47098854258,\"status\":\"in_progress\",\"conclusion\":null}]. No pruebas ejecutadas localmente, no conexión real, no despliegue, integración pendiente. Próximo ingeniería: outbox durable, offset persistente, P3, P1 y digest según R03. Sin cambios locales pendientes."
 }
