@@ -30,7 +30,7 @@ async def approved(lab: Lab, cents: int = 100) -> tuple[UUID, UUID, Document]:
     }
     lab.bus.validate(request["event"])
     sub = await lab.store.submit(request, ReservaTipo.PRESUPUESTO)
-    queue = ApprovalQueue(lab.pools["policy"])
+    queue = lab.signed_queue()
     assert await queue.decide(
         sub.id, sha256(canonical(request)), ApprovalState.APPROVED, "human:test"
     ) is ApprovalState.APPROVED
@@ -143,7 +143,7 @@ async def test_absencia_congela_sin_revocar_expirados(lab: Lab) -> None:
 async def test_legacy_no_autoriza_accion_inventada(lab: Lab) -> None:
     request = create_request(lab.project, 5001)
     sub = await lab.store.submit(request, ReservaTipo.PRESUPUESTO)
-    await ApprovalQueue(lab.pools["policy"]).decide(
+    await lab.signed_queue().decide(
         sub.id, sha256(canonical(request)), ApprovalState.APPROVED, "human:test"
     )
     assert await resumer(lab).resume(sub.id) == "CORRECTING"

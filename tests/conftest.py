@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import asyncio
 import os
+import secrets
 import sys
 from collections.abc import AsyncIterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import asyncpg
 import pytest_asyncio
 
+from adapters.postgres_approval import ApprovalQueue
 from adapters.postgres_budget import PostgresBudget
 from adapters.postgres_execution import Lease, PostgresExecution, PostgresPolicy
 from adapters.postgres_store import PostgresStore
@@ -18,6 +20,8 @@ from config.lab import LAB_TRANSITIONS
 from config.policy import load_permissions
 from config.secrets import ROLES
 from config.settings import Settings
+from core.approval import ApprovalState
+from core.approval_signature import ApprovalProof, sign_approval
 from core.data import Document, canonical, sha256
 from core.fsm import State
 from core.permissions import Principal
@@ -27,11 +31,33 @@ from tests.fixtures import create_request
 from validators.schema import Schema202012
 
 
+class TestSignedQueue(ApprovalQueue):
+    __test__ = False
+
+    def __init__(self, pool: asyncpg.Pool, key: bytes) -> None:
+        super().__init__(pool)
+        self.key = key
+
+    async def decide(
+        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
+        attempt_id: UUID | None = None, proof: ApprovalProof | None = None,
+    ) -> ApprovalState:
+        attempt = attempt_id or uuid4()
+        if proof is None:
+            timestamp = await self.signature_timestamp(attempt)
+            if timestamp is None:
+                timestamp = int(datetime.now(UTC).timestamp())
+            proof = sign_approval(self.key, approval_id, expected_hash, decision.value,
+                                  actor, attempt, timestamp)
+        return await super().decide(approval_id, expected_hash, decision, actor, attempt, proof)
+
+
 class Lab:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.pools: dict[str, asyncpg.Pool] = {}
         self.project = uuid4()
+        self.signing_key = secrets.token_bytes(32)
         self.permissions = load_permissions(Path("config/permissions.yaml"))
         self.principal = Principal(settings.producer_id, "core")
         self.bus = Schema202012(SCHEMAS / "event-bus.schema.json")
@@ -53,6 +79,9 @@ class Lab:
         await self.close()
         await self.connect()
 
+    def signed_queue(self) -> ApprovalQueue:
+        return TestSignedQueue(self.pools["policy"], self.signing_key)
+
     @property
     def store(self) -> PostgresStore:
         return PostgresStore(self.pools["core"], LAB_TRANSITIONS, self.bus)
@@ -66,6 +95,9 @@ class Lab:
         return PostgresExecution(self.pools["executor"], self.permissions)
 
     async def seed(self) -> None:
+        await self.pools["postgres"].execute(
+            "INSERT INTO nucleo_lab.approval_signing_key VALUES(true,$1)", self.signing_key,
+        )
         await self.pools["postgres"].execute(
             "INSERT INTO nucleo_lab.projects VALUES ($1,'Lab','Pruebas','active',300,50)",
             self.project,

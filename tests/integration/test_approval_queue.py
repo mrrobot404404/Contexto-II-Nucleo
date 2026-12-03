@@ -4,7 +4,6 @@ from uuid import uuid4
 import asyncpg
 import pytest
 
-from adapters.postgres_approval import ApprovalQueue
 from adapters.postgres_log import PostgresDecisionLog
 from core.approval import ApprovalState
 from core.data import Conflict, canonical, sha256
@@ -16,7 +15,7 @@ from tests.fixtures import create_request
 async def test_approval_atomic_idempotent_and_audit(lab: Lab) -> None:
     request = create_request(lab.project, 5001)
     submission = await lab.store.submit(request, ReservaTipo.PRESUPUESTO)
-    queue = ApprovalQueue(lab.pools["policy"])
+    queue = lab.signed_queue()
     digest = sha256(canonical(request))
     with pytest.raises(Conflict):
         await queue.decide(submission.id, "0" * 64, ApprovalState.APPROVED, "human")
@@ -36,7 +35,7 @@ async def test_approval_atomic_idempotent_and_audit(lab: Lab) -> None:
 
 
 async def test_rejection_expiration_and_permissions(lab: Lab) -> None:
-    queue = ApprovalQueue(lab.pools["policy"])
+    queue = lab.signed_queue()
     request = create_request(lab.project, 5001)
     a = await lab.store.submit(request, ReservaTipo.PRESUPUESTO)
     digest = sha256(canonical(request))
@@ -76,7 +75,7 @@ async def test_paused_and_stale_approval(lab: Lab) -> None:
     request = create_request(lab.project, 5001)
     a = await lab.store.submit(request, ReservaTipo.PRESUPUESTO)
     digest = sha256(canonical(request))
-    queue = ApprovalQueue(lab.pools["policy"])
+    queue = lab.signed_queue()
     await lab.store.kill_switch(True)
     with pytest.raises(Conflict, match="PAUSED"):
         await queue.decide(a.id, digest, ApprovalState.APPROVED, "human")
