@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0004",
   "agent": "dot",
   "session": "dot-relevo-auditoria-r02",
@@ -8,7 +8,7 @@
   "scope": "Solo handoffs/2026-12-03-DOT-R02.md en rama de documentación; sin integrar main",
   "work_branch": "docs/dot-relevo-auditoria-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T11:11:42.029Z",
-  "expires_at": "2026-12-03T12:11:42.029Z",
-  "evidence": "Alan pidió registrar el relevo en el repositorio y confirmó continuar."
+  "updated_at": "2026-12-03T11:13:01.732Z",
+  "expires_at": null,
+  "evidence": "PR #4, commit 13279ffc13ed58f2b997e3642aa9b2df00bccfa7: relevo y anexo de evidencia verificados. CI de este PR: [[47093702038,\"in_progress\",null],[47093690878,\"in_progress\",null]]. Entrega exclusivamente documental; sin cambios locales pendientes; ALAN-02 tiene delta propuesto en el relevo. Integración pendiente."
 }
