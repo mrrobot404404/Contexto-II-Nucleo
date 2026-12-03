@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "baabe216e1954912860be2854ed7e492",
   "agent": "Codex",
   "session": "codex-ing-r05",
@@ -8,7 +8,7 @@
   "scope": "Gateway, cola, migraci\u00f3n, pruebas y relevo R05",
   "work_branch": "lab/gpt-correcciones-r04",
   "base": "3ba1ac066f3c23f4e68da5887a5c1384c5576242",
-  "evidence": null,
-  "updated_at": "2026-12-03T11:50:44.252266+00:00",
-  "expires_at": "2026-12-03T12:50:44.252266+00:00"
+  "evidence": "R05: PR #8 f60062fc6c461303204bfb26cf33a2b3460f1190, CI PR 47100900948 y push 47100887965 exitosos, 78/78, P2/P3 implementados en LAB, \u00e1rbol R05 limpio. Auditor\u00eda pendiente de Gemini, agenda sin cambios.",
+  "updated_at": "2026-12-03T11:59:30.987230+00:00",
+  "expires_at": null
 }
