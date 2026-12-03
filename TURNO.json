@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0008",
-  "agent": "GPT/Codex",
-  "session": "gpt-ingenieria-lab-r04",
-  "task": "Paquete A inicial: reconexión y auditoría LAB, fecha objetivo producción",
-  "scope": "Código y pruebas aisladas en rama; sin conexiones reales, servicios, gastos o integración main",
+  "status": "OCUPADO",
+  "turn_id": "baabe216e1954912860be2854ed7e492",
+  "agent": "Codex",
+  "session": "codex-ing-r05",
+  "task": "P2 entrega persistente y P3 auditor\u00eda LAB",
+  "scope": "Gateway, cola, migraci\u00f3n, pruebas y relevo R05",
   "work_branch": "lab/gpt-correcciones-r04",
-  "base": "265a075e7e71acb8aa2d1076fc81b1f33f50b5ff",
-  "updated_at": "2026-12-03T11:44:49.780Z",
-  "expires_at": null,
-  "evidence": "PR #8 apilado sobre #7, commit 3ba1ac066f3c23f4e68da5887a5c1384c5576242. Primer incremento P2 (supervisión/reconexión y estado en proceso, tests añadidos; persistencia/ACK y P3 pendientes). Cinco archivos verificados, ajuste de import revalidado. ALAN-01 aprobación registrada, fecha objetivo condicionada 21 dic 2026 09:00 Mérida. CI: [{\"id\":47098865258,\"status\":\"queued\",\"conclusion\":null},{\"id\":47098854258,\"status\":\"in_progress\",\"conclusion\":null}]. No pruebas ejecutadas localmente, no conexión real, no despliegue, integración pendiente. Próximo ingeniería: outbox durable, offset persistente, P3, P1 y digest según R03. Sin cambios locales pendientes."
+  "base": "3ba1ac066f3c23f4e68da5887a5c1384c5576242",
+  "evidence": null,
+  "updated_at": "2026-12-03T11:50:44.252266+00:00",
+  "expires_at": "2026-12-03T12:50:44.252266+00:00"
 }
