@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0003",
   "agent": "GPT/Codex",
   "session": "agenda-lista-simple",
@@ -8,7 +8,7 @@
   "scope": "Agenda, protocolo, instrucciones de agentes, Estado Maestro y relevo técnico propio",
   "work_branch": "docs/agenda-decisiones-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T05:04:45.529Z",
-  "expires_at": "2026-12-03T05:49:50.145Z",
-  "evidence": "Alan solicita actualizar GitHub con evaluación 14B/28B y cubrir Codex; también autorizó reglas de relevos."
+  "updated_at": "2026-12-03T05:05:49.768Z",
+  "expires_at": null,
+  "evidence": "PR #2, commit 10dd0b50d2cfb25f0186d825630635c194519cff: siete archivos releídos y verificados por contenido, seis pendientes (ALAN-06 diagnóstico primero), reglas de relevos independientes y objetivo económico. ZIP entregado en chat con SHA-256 registrado; 7/7 unitarias de herramienta según log, no diagnóstico ni inferencia real. Integración pendiente; entrega completa en rama, sin cambios locales pendientes. CI [{\"event\":\"push\",\"id\":47039956721,\"status\":\"in_progress\",\"conclusion\":null},{\"event\":\"pull_request\",\"id\":47039965216,\"status\":\"in_progress\",\"conclusion\":null}]."
 }
