@@ -6,6 +6,9 @@ Estado: instrucción de coordinación; no cambia roles, políticas, permisos ni 
 Repositorio privado: https://github.com/mrrobot404404/Contexto-II-Nucleo
 Rama oficial: main. Referencia al preparar este protocolo: ccbc45a7727541800cc6cb4fdb4637911a4c3094.
 
+## 0. Turno único y agenda de Alan (obligatorio)
+Antes de cualquier interacción de Contexto II leer [turno vigente](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1), verificar su [estado autoritativo](https://github.com/mrrobot404404/Contexto-II-Nucleo/blob/coord/turno/TURNO.json) y consultar [PENDIENTES-ALAN.md](../PENDIENTES-ALAN.md). Aplicar [protocolo de turnos y relevo](../docs/TURNOS-Y-RELEVO.md). Cualquier agente debe entregar al publicador el delta de agenda o declarar agenda sin cambios; no adquiere permisos por esta regla. Los lectores no se bloquean. Ningún escritor empieza sin turno confirmado.
+
 ## 1. Inicio de cada sesión de trabajo
 
 Identifica tu agente y lee, por este orden:

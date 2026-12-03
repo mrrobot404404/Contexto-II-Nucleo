@@ -1,20 +1,26 @@
 # Pendientes de Alan | Contexto II
 
-**Destinatario: Alan Gibrán Angulo Conde.** El equipo puede consultar esta lista. Las acciones que aparecen aquí son exclusivamente para Alan; no asignan trabajo ni autorizan cambios a otros agentes.
+**Exclusivo para acciones de Alan.** Otros agentes pueden leer y proponer actualizaciones; no se asignan a sí mismos estas tareas. No hay que programar ni supervisar los turnos manualmente. El publicador autorizado mantiene esta lista.
 
-## Por hacer
+**Siguiente acción: ALAN-05.** Continúa en orden; las decisiones de laboratorio ya tomadas no se reabren sin motivo.
 
-- [ ] **ALAN-01 · Conseguir el dictamen íntegro de DeepSeek.** Compartir la versión original para aclarar la regla de ausencia de 24 h frente a la congelación de plazos aprobada en laboratorio. El diseño de reanudación ya se aprobó; no volver a solicitarlo desde cero. [Estado Maestro, §3.2](ESTADO-MAESTRO.md#3-siguiente-trabajo-pendiente-no-autorizado-automáticamente)
-- [ ] **ALAN-02 · Decidir cuándo retomar la auditoría independiente.** Si decides retomarla, entregar a Claude o al revisor que designes el alcance, los archivos y el commit correspondiente. La aprobación de laboratorio y el CI exitoso no sustituyen el dictamen. [Encargo previo de auditoría](handoffs/SEMANA-3-CLAUDE.md) · [Reanudación](docs/SEMANA-3-REANUDACION.md)
-- [ ] **ALAN-03 · Decidir si autorizas una prueba aislada del flujo nuevo en Bala Server.** Si la autorizas, fijar por separado el alcance de laboratorio. Esta lista no autoriza servicio permanente, datos reales, motores reales, gasto ni producción. [Estado Maestro, §3.2](ESTADO-MAESTRO.md#3-siguiente-trabajo-pendiente-no-autorizado-automáticamente)
-- [ ] **ALAN-04 · Resolver FF-04 cuando estén los datos.** Tomar o aplazar expresamente la decisión económica; no es una autorización de gasto. [Consolidado Gemini Rev.03](docs/consolidados/GEMINI-REV03.md)
+## Por hacer, en orden
 
-## En espera de una decisión
-
-- [ ] **ALAN-05 · Decidir si pruebas el registro de turnos y la protección de `main`.** Propuesta, no implementada por esta lista. [Estado Maestro, §3.7](ESTADO-MAESTRO.md#3-siguiente-trabajo-pendiente-no-autorizado-automáticamente)
+1. [ ] **ALAN-05 · Con el publicador autorizado: confirmar que solo él y tú conservan escritura en GitHub.** GitHub devolvió 403 para reglas de protección del repositorio privado sin Pro. No comprar plan ni hacer público el repositorio. El equipo sigue con lectura y entregas al publicador. [Registro de turno #1](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1) · [Protocolo](docs/TURNOS-Y-RELEVO.md).
+2. [ ] **ALAN-01 · Con DeepSeek: conseguir su dictamen íntegro.** Pedir que reconcilie ausencia de 24 h, congelación de TTL, acción explícita, presencia y presupuesto, sin rediseñar desde cero. [Estado Maestro](ESTADO-MAESTRO.md).
+3. [ ] **ALAN-02 · Con Claude o auditor designado: decidir si retomas la auditoría independiente.** Fijar commit y entregar archivos realmente accesibles. La aprobación humana de laboratorio ya existe. [Encargo](handoffs/SEMANA-3-CLAUDE.md) · [Reanudación](docs/SEMANA-3-REANUDACION.md).
+4. [ ] **ALAN-03 · Con GPT/Codex y DeepSeek: decidir si autorizas la prueba aislada del nuevo flujo en Bala Server.** No implica autorizar producción, servicio permanente, gasto ni motores reales. [Estado Maestro](ESTADO-MAESTRO.md).
+5. [ ] **ALAN-04 · Con DeepSeek: resolver FF-04 cuando estén los datos.** Decidir o aplazar expresamente; no es autorización de gasto. [Consolidado Gemini Rev.03](docs/consolidados/GEMINI-REV03.md).
 
 ## Cerrados
 
-Sin otras tareas cerradas en esta lista. No reabrir la aprobación de laboratorio ya registrada sin una decisión posterior de Alan.
+- [x] **ALAN-05A · Decidir si se implementa un turno único y agenda personal.** Decisión humana expresa en conversación de 2 dic 2026. Implementación del candado y registro: [issue #1](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1). La protección técnica de main no está acreditada; queda ALAN-05.
 
-Fuente inicial: [Estado Maestro en `d14c519`](https://github.com/mrrobot404404/Contexto-II-Nucleo/blob/d14c5197c1e2d5c62424a597ff7aaf8c101ba61d/ESTADO-MAESTRO.md). En futuras actualizaciones, solo incluir acciones concretas para Alan con fuente; conservar los IDs, marcar como cerradas únicamente con evidencia y no crear commits cuando no haya cambios.
+## Mantenimiento obligatorio
+
+- En cada interacción de cualquier agente relacionada con este repositorio, comprobar la lista al inicio y al cierre. Si surge, cambia o concluye una acción de Alan, entregar el cambio concreto al publicador para incorporarlo antes de cerrar el relevo; si no hay cambio, registrar "agenda sin cambios" en el relevo. No se inventan tareas ni se crean commits vacíos.
+- Cada acción lleva ID estable, orden, interlocutor, acción concreta, condición de cierre y fuente. Solo acciones humanas aquí; trabajo técnico va en el Estado Maestro/relevo.
+- Alan puede indicar "hecho ALAN-XX" a cualquier agente o editar la casilla mediante el publicador; registrar su confirmación y evidencia al cerrar, mover a Cerrados y actualizar la siguiente acción. No cerrar por inferencia.
+- Agentes sin escritura entregan el delta de agenda y la fuente al publicador; no necesitan API keys. No existe detección automática de chats externos o lecturas privadas: la sincronización exige entrega del agente.
+
+Fuente inicial: [Estado Maestro d14c519](https://github.com/mrrobot404404/Contexto-II-Nucleo/blob/d14c5197c1e2d5c62424a597ff7aaf8c101ba61d/ESTADO-MAESTRO.md). Se conservan los cinco IDs originales; ALAN-05 se precisa y ALAN-05A separa la decisión ya tomada de la protección pendiente.
