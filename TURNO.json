@@ -4,11 +4,11 @@
   "turn_id": "CTX-TURNO-0003",
   "agent": "GPT/Codex",
   "session": "agenda-lista-simple",
-  "task": "Lista simple y relevos independientes por agente",
-  "scope": "PENDIENTES-ALAN.md, AGENTS.md, docs/TURNOS-Y-RELEVO.md, handoffs/INICIO-AGENTES.md y plantilla",
+  "task": "Cerrar relevos individuales y registrar objetivo económico 14B/28B",
+  "scope": "Agenda, protocolo, instrucciones de agentes, Estado Maestro y relevo técnico propio",
   "work_branch": "docs/agenda-decisiones-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T04:50:54.682Z",
+  "updated_at": "2026-12-03T05:04:45.529Z",
   "expires_at": "2026-12-03T05:49:50.145Z",
-  "evidence": "Alan solicitó lista simple y protocolo de relevos por agente, sin bloquear informes independientes."
+  "evidence": "Alan solicita actualizar GitHub con evaluación 14B/28B y cubrir Codex; también autorizó reglas de relevos."
 }
