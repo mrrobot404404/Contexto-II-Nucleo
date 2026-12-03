@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0001",
   "agent": "GPT/Codex",
   "session": "implementacion-turno-unico",
@@ -8,7 +8,7 @@
   "scope": "Solo gobernanza y documentación; sin cambios de ejecución",
   "work_branch": "main",
   "base": "ad53233ab20cc606e7e7d5a58398e938f8c81f2f",
-  "updated_at": "2026-12-03T04:33:42Z",
+  "updated_at": "2026-12-03T04:39:39Z",
   "expires_at": null,
-  "evidence": "Encargo explícito del usuario en esta conversación; hora exacta de adquisición pendiente de leer del commit."
+  "evidence": "Conciliación de inicialización: commit 542bd39258b68758a968044bbaacc396d0a9ba7d publicado y releído; cuatro grupos de pruebas locales aprobados, blob e6449748fb80fe6d87cfd8095850bee323ab5b67; no quedaron modificaciones pendientes de este turno. CI del commit: in_progress (run 47036887779). Agenda actualizada. main no protegida; ALAN-05 sigue abierto. Cierre explícito de entrega, no aprobación del CI."
 }
