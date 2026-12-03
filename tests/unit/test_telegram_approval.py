@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from adapters.postgres_approval import Approval
 from adapters.telegram_approval import Gateway
 from core.approval import ApprovalState
+from core.approval_signature import ApprovalProof
 from core.data import Document, canonical, sha256
 
 
@@ -29,12 +30,15 @@ class FakeQueue:
     async def digest(self) -> dict[str, int]:
         return {self.item.state.value: 1}
 
+    async def signature_timestamp(self, attempt_id: UUID) -> int | None:
+        return None
+
     async def decide(
         self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
-        attempt_id: UUID | None = None,
+        attempt_id: UUID | None = None, proof: ApprovalProof | None = None,
     ) -> ApprovalState:
         assert approval_id == self.item.id and expected_hash == self.item.payload_hash
-        assert actor == "telegram:123"
+        assert actor == "telegram:123" and proof is not None
         self.decisions += 1
         self.item = replace(self.item, state=decision)
         return decision
@@ -56,7 +60,7 @@ def update(data: str, user: int = 123, chat_type: str = "private") -> Document:
 
 async def test_notification_binding_and_authorized_callback() -> None:
     queue, api = FakeQueue(), FakeAPI()
-    gateway = Gateway(queue, api, 123, b"k" * 32)
+    gateway = Gateway(queue, api, 123, b"k" * 32, signing_key=b"s" * 32)
     await gateway.notify()
     await gateway.notify()
     assert len(api.calls) == 1
@@ -73,7 +77,7 @@ async def test_notification_binding_and_authorized_callback() -> None:
 
 async def test_changed_payload_and_digest() -> None:
     queue, api = FakeQueue(), FakeAPI()
-    gateway = Gateway(queue, api, 123, b"k" * 32)
+    gateway = Gateway(queue, api, 123, b"k" * 32, signing_key=b"s" * 32)
     data = gateway.callback(queue.item, ApprovalState.REJECTED)
     payload = {"message": "different"}
     queue.item = replace(queue.item, payload=payload, payload_hash=sha256(canonical(payload)))

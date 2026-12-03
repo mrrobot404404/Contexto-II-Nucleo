@@ -11,6 +11,7 @@ import random
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Protocol, cast
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -21,6 +22,7 @@ from adapters.postgres_approval import Approval, ApprovalQueue
 from adapters.telegram_deliveries import Deliveries
 from config.settings import Settings
 from core.approval import ApprovalState
+from core.approval_signature import ApprovalProof, sign_approval
 from core.data import Conflict, Document
 
 
@@ -31,8 +33,9 @@ class Queue(Protocol):
     async def digest(self) -> dict[str, int]: ...
     async def decide(
         self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
-        attempt_id: UUID | None = None,
+        attempt_id: UUID | None = None, proof: ApprovalProof | None = None,
     ) -> ApprovalState: ...
+    async def signature_timestamp(self, attempt_id: UUID) -> int | None: ...
 
 
 class Presence(Protocol):
@@ -103,6 +106,7 @@ class Gateway:
     def __init__(
         self, queue: Queue, transport: Transport, user_id: int, key: bytes,
         presence: Presence | None = None, deliveries: Deliveries | None = None,
+        signing_key: bytes | None = None,
     ) -> None:
         if user_id <= 0 or len(key) < 32:
             raise ValueError("Se requiere usuario autorizado y clave de al menos 32 bytes")
@@ -110,6 +114,9 @@ class Gateway:
         self.transport = transport
         self.user_id = user_id
         self.key = key
+        self.signing_key = signing_key
+        if signing_key is not None and (len(signing_key) != 32 or signing_key == key):
+            raise ValueError("Clave de aprobación independiente requerida")
         self.presence = presence
         self.deliveries = deliveries
         self.sent: set[tuple[UUID, str]] = set()
@@ -231,9 +238,19 @@ class Gateway:
                 decision = ApprovalState.APPROVED if data[0] == "A" else ApprovalState.REJECTED
                 if item is None or not hmac.compare_digest(data, self.callback(item, decision)):
                     raise ValueError("Callback no coincide")
+                if self.signing_key is None:
+                    raise ValueError("Gateway sin clave de aprobación")
+                actor = f"telegram:{self.user_id}"
+                attempt = uuid5(NAMESPACE_URL, f"telegram:{self.user_id}:{callback_id}")
+                timestamp = await self.queue.signature_timestamp(attempt)
+                if timestamp is None:
+                    timestamp = int(datetime.now(UTC).timestamp())
+                proof = sign_approval(
+                    self.signing_key, item.id, item.payload_hash, decision.value,
+                    actor, attempt, timestamp,
+                )
                 state = await self.queue.decide(
-                    item.id, item.payload_hash, decision, f"telegram:{self.user_id}",
-                    uuid5(NAMESPACE_URL, f"telegram:{self.user_id}:{callback_id}"),
+                    item.id, item.payload_hash, decision, actor, attempt, proof,
                 )
                 result = f"Solicitud {state.value}. No implica ejecución."
             except (Conflict, ValueError):
@@ -334,6 +351,10 @@ async def run() -> None:
     user_id = int(os.environ["NUCLEO_TELEGRAM_USER_ID"])
     token = settings.secret("telegram-token")
     key = settings.secret("telegram-callback-key").encode()
+    signing_path = Path(os.environ["NUCLEO_APPROVAL_SIGNING_KEY_FILE"])
+    if signing_path.stat().st_mode & 0o077:
+        raise ValueError("La clave de aprobación requiere permisos privados")
+    signing_key = bytes.fromhex(signing_path.read_text(encoding="ascii").strip())
     pg_url = settings.pg_url("policy")
     state = PollState()
 
@@ -343,7 +364,8 @@ async def run() -> None:
                 api = TelegramAPI(client, token)
                 queue = ApprovalQueue(pool)
                 ledger = Deliveries(pool, user_id)
-                gateway = Gateway(queue, api, user_id, key, presence=queue, deliveries=ledger)
+                gateway = Gateway(queue, api, user_id, key, presence=queue, deliveries=ledger,
+                                  signing_key=signing_key)
                 # A single consumer owns getUpdates; the PG session releases the lock on loss.
                 async with pool.acquire() as owner:
                     await owner.execute("SELECT pg_advisory_lock(80306,hashtext($1))", str(user_id))

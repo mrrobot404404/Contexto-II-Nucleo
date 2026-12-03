@@ -1,5 +1,6 @@
 import asyncio
 import json
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import asyncpg
@@ -16,6 +17,7 @@ from adapters.telegram_approval import (
 )
 from adapters.telegram_deliveries import Deliveries
 from core.approval import ApprovalState
+from core.approval_signature import sign_approval
 from core.data import Conflict, Document, canonical, sha256
 from core.reservas import ReservaTipo
 from tests.conftest import Lab
@@ -44,7 +46,7 @@ class Wire:
 def gateway(lab: Lab, wire: Wire) -> Gateway:
     queue = ApprovalQueue(lab.pools["policy"])
     return Gateway(queue, wire, 123, b"k" * 32, presence=queue,
-                   deliveries=Deliveries(queue.pool, 123))
+                   deliveries=Deliveries(queue.pool, 123), signing_key=lab.signing_key)
 
 
 async def test_confirmed_concurrent_and_restart(lab: Lab) -> None:
@@ -147,13 +149,15 @@ async def test_denial_disconnect_rollback_and_concurrent_replay(lab: Lab, reason
     attempt = uuid4()
     actor = "private-claimed-actor"
     digest = sha256(canonical(request))
+    proof = sign_approval(lab.signing_key, submission.id, digest, "APPROVED", actor,
+                          attempt, int(datetime.now(UTC).timestamp()))
     # Drop a real LAB database session after append, before commit.
     conn = await asyncpg.connect(lab.settings.pg_url("policy"))
     try:
         await conn.execute("BEGIN")
         assert await conn.fetchval(
-            "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6)", submission.id, digest,
-            canonical(request), "APPROVED", actor, attempt,
+            "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6,$7,$8)", submission.id, digest,
+            canonical(request), "APPROVED", actor, attempt, proof.timestamp, proof.signature,
         ) == reason
         assert await admin.fetchval("SELECT pg_terminate_backend($1)", conn.get_server_pid())
     finally:
@@ -163,7 +167,7 @@ async def test_denial_disconnect_rollback_and_concurrent_replay(lab: Lab, reason
 
     async def denied() -> None:
         with pytest.raises(Conflict, match=reason):
-            await queue.decide(submission.id, digest, ApprovalState.APPROVED, actor, attempt)
+            await queue.decide(submission.id, digest, ApprovalState.APPROVED, actor, attempt, proof)
 
     await asyncio.gather(*(denied() for _ in range(4)))
     rows = await admin.fetch("""SELECT event_text FROM nucleo_lab.approval_denials

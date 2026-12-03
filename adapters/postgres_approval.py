@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 from asyncpg import Pool, Record
 
 from core.approval import ApprovalState
+from core.approval_signature import ApprovalProof
 from core.data import Conflict, Document, canonical, sha256
 
 
@@ -59,32 +60,41 @@ class ApprovalQueue:
 
     async def decide(
         self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
-        attempt_id: UUID | None = None,
+        attempt_id: UUID | None = None, proof: ApprovalProof | None = None,
     ) -> ApprovalState:
         if decision not in (ApprovalState.APPROVED, ApprovalState.REJECTED):
             raise ValueError("Decisión humana inválida")
         if not actor or len(actor) > 128 or actor.startswith("system:"):
             raise ValueError("Actor inválido")
-        return await self._resolve(approval_id, expected_hash, decision, actor, attempt_id)
+        return await self._resolve(approval_id, expected_hash, decision, actor, attempt_id, proof)
 
     async def _resolve(
         self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
-        attempt_id: UUID | None = None,
+        attempt_id: UUID | None = None, proof: ApprovalProof | None = None,
     ) -> ApprovalState:
         item = await self.get(approval_id)
         if item is None or item.payload_hash != expected_hash:
             raise Conflict("Solicitud inexistente o hash distinto")
-        result = await self.pool.fetchval(
-            "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6)",
-            approval_id,
-            expected_hash,
-            item.checked_payload(),
-            decision.value,
-            actor, attempt_id or uuid4(),
-        )
+        attempt = attempt_id or uuid4()
+        args = (approval_id, expected_hash, item.checked_payload(), decision.value, actor, attempt)
+        if proof is None:
+            result = await self.pool.fetchval(
+                "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6)", *args,
+            )
+        else:
+            result = await self.pool.fetchval(
+                "SELECT nucleo_lab.resolve_approval($1,$2,$3,$4,$5,$6,$7,$8)",
+                *args, proof.timestamp, proof.signature,
+            )
         if result not in {state.value for state in ApprovalState}:
             raise Conflict(f"Decisión no aplicada: {result}")
         return ApprovalState(result)
+
+    async def signature_timestamp(self, attempt_id: UUID) -> int | None:
+        result = await self.pool.fetchval(
+            "SELECT nucleo_lab.approval_signature_timestamp($1)", attempt_id,
+        )
+        return None if result is None else int(result)
 
     async def expire_due(self) -> int:
         rows = await self.pool.fetch(
