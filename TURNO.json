@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0007",
   "agent": "GPT — sustitución técnica de DeepSeek",
   "session": "gpt-direccion-tecnica-r03",
@@ -8,7 +8,7 @@
   "scope": "Diseño documental; sin código, despliegue ni cambio de mandato. PR apilado sobre PR #6.",
   "work_branch": "docs/gpt-direccion-tecnica-r03",
   "base": "cacd967b6cec770a60cbab5fada8dd1d205988dd",
-  "updated_at": "2026-12-03T11:33:26.427Z",
-  "expires_at": "2026-12-03T12:33:26.427Z",
-  "evidence": "Alan: Toma lugar de deepseek esta ocacion."
+  "updated_at": "2026-12-03T11:35:40.248Z",
+  "expires_at": null,
+  "evidence": "PR #7 apilado sobre #6, commit 265a075e7e71acb8aa2d1076fc81b1f33f50b5ff; 3/3 documentos releídos idénticos. Dictamen sustituto R03 y criterios P1/P2/P3, TTL, digest y receptor Bala; ALAN-01 actualizado, original DeepSeek no recuperado, aceptación humana pendiente. Próximo GPT/Codex paquete A P2/P3 LAB, sujeto a alcance autorizado; Gemini reauditoría. CI: [{\"id\":47097400565,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47097390657,\"status\":\"in_progress\",\"conclusion\":null}]. Integración pendiente; sin cambios locales pendientes ni ejecución."
 }
