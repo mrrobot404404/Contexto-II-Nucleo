@@ -33,12 +33,12 @@ CREATE TRIGGER snapshot_approval AFTER INSERT ON nucleo_lab.approval_requests
 -- statement
 GRANT SELECT ON nucleo_lab.approval_originals,nucleo_lab.approval_decisions TO "core"
 -- statement
-CREATE FUNCTION nucleo_lab.serialize_mandate() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION nucleo_lab.serialize_mandate() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     PERFORM pg_advisory_xact_lock(80211::bigint);
     RETURN NEW;
 END;
-$
+$$
 -- statement
 CREATE TRIGGER mandate_serialization BEFORE INSERT ON nucleo_lab.mandates
     FOR EACH ROW EXECUTE FUNCTION nucleo_lab.serialize_mandate()
@@ -53,11 +53,11 @@ INSERT INTO nucleo_lab.human_clock VALUES (TRUE,clock_timestamp())
 GRANT SELECT ON nucleo_lab.human_clock TO "core","policy"
 -- statement
 CREATE FUNCTION nucleo_lab.lock_human_clock() RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,nucleo_lab AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,nucleo_lab AS $$
 BEGIN
     PERFORM 1 FROM nucleo_lab.human_clock WHERE singleton FOR UPDATE;
 END;
-$
+$$
 -- statement
 REVOKE ALL ON FUNCTION nucleo_lab.lock_human_clock() FROM PUBLIC
 -- statement
