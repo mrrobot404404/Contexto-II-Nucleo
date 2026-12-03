@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0009",
   "agent": "GPT",
   "session": "gpt-piloto-erp-48h-r06",
@@ -8,7 +8,7 @@
   "scope": "Documentación y entrada de misión candidata; no motores reales, no acceso de escritura ERP, sin despliegue",
   "work_branch": "docs/piloto-erp-48h-r06",
   "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
-  "updated_at": "2026-12-03T12:00:35.783Z",
-  "expires_at": "2026-12-03T13:00:35.783Z",
-  "evidence": "Alan solicita iniciar mañana 4 dic si posible y máximo el 5 dic (48 h)."
+  "updated_at": "2026-12-03T12:02:00.386Z",
+  "expires_at": null,
+  "evidence": "PR #9 apilado sobre #8, commit feab46e895bdc5cc741916b672edf01733708b79. 3/3 archivos releídos idénticos. Piloto ERP objetivo 4 dic 09:00 Mérida; límite 5 dic 06:00 (48h aprox), no cambia 21 dic. Misión candidata registrada, no ejecutada. Falta checkpoint Work exacto y capacidad/motor local acreditado y autorizado; ALAN-03 delta propuesto. Codex R05 ambos CI success; siguiente ingeniería piloto, Gemini auditoría paralela de lectura y Muse/dot recuperación fuente. CI documental [{\"id\":47101592340,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47101582954,\"status\":\"in_progress\",\"conclusion\":null}]. No despliegue ni cambios locales pendientes."
 }
