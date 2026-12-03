@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0010",
   "agent": "GPT",
   "session": "gpt-recepcion-erp-r07",
@@ -8,7 +8,7 @@
   "scope": "Documentación de procedencia y misión; sin publicar código ERP ni activar motores/servicios",
   "work_branch": "docs/erp-base-r07",
   "base": "feab46e895bdc5cc741916b672edf01733708b79",
-  "updated_at": "2026-12-03T12:30:21.403Z",
-  "expires_at": "2026-12-03T13:30:21.403Z",
-  "evidence": "Alan entregó ZIP 0.7.1-dev y confirmó su uso como base."
+  "updated_at": "2026-12-03T12:31:28.473Z",
+  "expires_at": null,
+  "evidence": "PR #10 sobre #9, commit 715c5846dbd3781965761ee64808b7679141289b; 3/3 documentos cotejados. ERP 0.7.1-dev seleccionado por Alan, sin código ERP publicado; motor y capacidad aislada pendientes. R05 f60062f permanece en PR #8 con CI exitoso; Gemini auditoría de lectura. CI R07: [{\"id\":47106423093,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47106400771,\"status\":\"in_progress\",\"conclusion\":null}]. Sin despliegue ni cambios locales pendientes; agenda ALAN-03 actualizada en rama."
 }
