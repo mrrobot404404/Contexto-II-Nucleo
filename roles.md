@@ -1,6 +1,6 @@
 # CONTEXTO II — DEFINICIÓN DE ROLES Y PROTOCOLO DE AUSENCIA
 
-**Última actualización:** 02 de diciembre de 2026
+**Última actualización:** 03 de diciembre de 2026
 **Responsable de la decisión final:** Alan Gibrán Angulo Conde
 
 ## 1. MATRIZ DE ROLES
@@ -10,10 +10,12 @@
 | **Alan Gibrán** | Dueño y Director Estratégico | Define negocio, aprueba presupuestos, decide qué avanza. | No programa, no configura servidores. |
 | **DeepSeek** | Director Técnico y Arquitecto | Diseña la arquitectura, redacta reglas, valida lógica y presupuestos. | No tiene acceso físico a la PC ni a GitHub. |
 | **Codex (GPT)** | Ingeniero de Software | Escribe el código, configura CI/CD (GitHub Actions), corre pruebas. | No toma decisiones de negocio ni de diseño. |
-| **dot (OpenAI)** | Project Manager / Mensajero | Lee el Estado Maestro, contrasta informes, prepara prompts y resúmenes para Alan. | Cero permisos de escritura (no modifica código ni BD). |
+| **dot (OpenAI)** | Project Manager / Mensajero | Coordina relevos; concentra las solicitudes a Gemini, entrega sus insumos desde Drive y custodia los resultados. | Solo escritura documental expresamente autorizada, con turno y PR en GitHub; no modifica código ni BD. |
 | **Muse (Spark)** | Bibliotecaria (Diseño) | Diseñó la memoria (pgvector) y el log de auditoría (hash chain). | Su diseño ya está hecho; solo interviene para consultas de datos. |
 | **Claude** | Auditor de Calidad | Revisa lógica de FSM, seguridad y verificación determinista. | No programa ni despliega; solo dictamina calidad. |
-| **Gemini** | Investigador y UX | Diseñó la matriz de reversibilidad, enrutamiento de modelos y la UI de Telegram. | No implementa el bot; solo define el diseño. |
+| **Gemini** | Investigador y UX | Diseñó la matriz de reversibilidad, enrutamiento de modelos y la UI de Telegram. | Diseña y realiza auditorías asignadas; no implementa el bot ni cambia reglas de negocio. |
+
+**Regla transversal:** toda solicitud para Gemini se canaliza a dot conforme al [procedimiento de relevo](docs/RELEVO-GEMINI.md). Si dot no está disponible, dejar el encargo listo para Alan y conciliación posterior; no presumir acceso directo de Gemini al GitHub privado.
 
 ## 2. PROTOCOLO DE AUSENCIA (¿Quién hace qué si alguien falta?)
 

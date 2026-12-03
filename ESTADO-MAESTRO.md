@@ -8,6 +8,8 @@
 ## 0. REGLAS DEL JUEGO (LECTURA OBLIGATORIA)
 Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.md](./roles.md), documento oficial de roles, límites y contingencia. Alan autorizó expresamente a GPT a sustituir temporalmente a Codex para implementar la semana 3 en laboratorio. No cambia la arquitectura ni los roles permanentes.
 
+**Coordinación transversal con Gemini (03-dic-2026):** toda solicitud pasa por dot. Dot prepara insumos legibles desde el GitHub privado, los entrega en Drive y custodia ahí los resultados. Ver [procedimiento](docs/RELEVO-GEMINI.md).
+
 ## 1. Estado ejecutivo
 - Fase de trabajo: semana 3, exclusivamente laboratorio en el alcance técnico aquí acreditado.
 - COMPROBADO (repositorio): código base de semanas 1–2, FastAPI, PostgreSQL/pgvector, FSM, reservas, adaptadores, migraciones, pruebas y CI. Los tres commits hasta c5e9386 tienen CI exitoso.
@@ -56,3 +58,10 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - [Infraestructura y conectividad](docs/INFRAESTRUCTURA.md)
 
 **Límite:** código y prueba Telegram de laboratorio autorizados; Alan creó un entorno Docker independiente en Bala Server con migración exitosa y conexión Telegram real sobre datos ficticios. Sin despliegue productivo, modificación de la base operativa, gasto autorizado por la prueba ni motores reales. No se conceden nuevas autorizaciones. Las fuentes originales que no se hayan recuperado se mantienen como faltantes.
+
+## Registro de recepción: reauditoría Núcleo R05 (03-dic-2026)
+
+- **COMPROBADO (recepción documental):** Alan entregó el dictamen de Gemini para `f60062fc6c461303204bfb26cf33a2b3460f1190` ([PR #8](https://github.com/mrrobot404404/Contexto-II-Nucleo/pull/8)). El expediente privado de Drive es la ubicación designada del original. Este registro no sustituye ni modifica el expediente histórico R01/R02.
+- **REPORTADO (dictamen Gemini R05):** P2 y P3 cerrados condicionalmente para laboratorio; queda la incertidumbre de entrega externa y la idempotencia de clientes directos depende de un identificador estable. P1 y las puertas de producción siguen abiertos. Gemini revisó estáticamente; no declaró pruebas propias ni verificación contra Telegram real.
+- **COMPROBADO (CI):** [corrida 47100900948](https://github.com/mrrobot404404/Contexto-II-Nucleo/actions/runs/47100900948), 78 pruebas aprobadas para el commit indicado.
+- **Estado de decisión:** revisión técnica de DeepSeek y cierre por Alan pendientes. No se asigna implementación de P1 ni se autoriza producción.
