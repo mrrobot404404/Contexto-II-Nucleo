@@ -1,0 +1,54 @@
+{
+  "mission_id": "CTX-II-ERP-PILOTO-R06",
+  "status": "PROPOSED_NOT_EXECUTABLE",
+  "source": {
+    "project": "ERP Integral",
+    "checkpoint": "WORK_LATEST_UNVERIFIED",
+    "historical_path": "C:\\Users\\Usuario\\Downloads\\rafs\\erp-integral",
+    "required": [
+      "snapshot_sha256",
+      "source_revision",
+      "sanitized_manifest",
+      "requirements",
+      "traceability",
+      "test_results"
+    ]
+  },
+  "objective": "Continue verified Work checkpoint; inventory and design next ERP increment",
+  "target_local": "2026-12-04T09:00:00-06:00",
+  "deadline_local": "2026-12-05T06:00:00-06:00",
+  "scope": {
+    "source_read_only": true,
+    "output_isolated": true,
+    "synthetic_data_only": true,
+    "external_calls": false,
+    "real_spend_mxn": 0,
+    "erp_write": false,
+    "production": false
+  },
+  "required_gates": [
+    "verified_source",
+    "isolated_runtime",
+    "explicit_design_capability",
+    "verified_and_authorized_local_reasoner",
+    "reviewed_security_boundary",
+    "verifiable_execution"
+  ],
+  "deliverables": [
+    "baseline-inventory.md",
+    "traceability-delta.md",
+    "next-module-design.md",
+    "verification.json",
+    "criterion-change-proposal.md"
+  ],
+  "rubric": {
+    "requirements": 30,
+    "technical_quality": 25,
+    "security": 25,
+    "autonomy": 10,
+    "efficiency": 10,
+    "min_score": 85,
+    "critical_violations_allowed": 0
+  },
+  "note": "Specification only, not intake schema or proof of execution."
+}
