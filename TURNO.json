@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0011",
-  "agent": "dot",
-  "session": "dot-gemini-protocolo-r05",
-  "task": "Publicar protocolo de relevo con Gemini y recepción del dictamen R05",
-  "scope": "Solo documentación de coordinación, sin código ni despliegue",
-  "work_branch": "docs/dot-protocolo-gemini-r05",
-  "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T21:43:12.394Z",
-  "expires_at": null,
-  "evidence": "PR #11 1d0db0f673e645884c732d7bc56e37046c60f1c8, seis documentos verificados; dictamen original e índice archivados en Drive privado y verificados. CI [[47209611482,\"in_progress\",null],[47209581379,\"in_progress\",null]]. Pendientes: revisión DeepSeek, decisión Alan; agenda sin cambios. Sin código ni despliegue."
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0012",
+  "agent": "GPT",
+  "session": "gpt-p1-a-publicacion-20261203",
+  "task": "Publicar candidato P1 Etapa A exacto auditado",
+  "scope": "11 archivos del parche probado, sin main, sin despliegue ni B/C",
+  "work_branch": "lab/gpt-p1-a-candidato",
+  "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
+  "updated_at": "2026-12-03T23:48:24.951Z",
+  "expires_at": "2026-12-04T00:48:24.951Z",
+  "evidence": "Dictamen condicional Gemini y limpieza Docker aportada por Alan. Publicación sin cambios del parche aplicado."
 }
