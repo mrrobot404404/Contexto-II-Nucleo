@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0012",
   "agent": "GPT",
   "session": "gpt-p1-a-publicacion-20261203",
@@ -8,7 +8,7 @@
   "scope": "11 archivos del parche probado, sin main, sin despliegue ni B/C",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
-  "updated_at": "2026-12-03T23:48:24.951Z",
-  "expires_at": "2026-12-04T00:48:24.951Z",
-  "evidence": "Dictamen condicional Gemini y limpieza Docker aportada por Alan. Publicación sin cambios del parche aplicado."
+  "updated_at": "2026-12-03T23:50:10.816Z",
+  "expires_at": null,
+  "evidence": "PR #12 borrador ac9f7bbbf16cc30424256b1dd89329b9b151aa3d, padre R05 f60062fc, árbol 28d7a6258478c8c1667eeb0c18880aa099d1d974, 11/11 blobs exactos, +468/-30. 80/80 LAB locales, dictamen condicional Gemini, limpieza p1a-* confirmada por Alan, hash validacion.log coincide. CI [{\"id\":47230844739,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47230834209,\"status\":\"in_progress\",\"conclusion\":null}]. Índice Drive actualizado y verificado. Pendiente decisión expresa Alan; B/C no autorizadas. Delta de agenda propuesto: decisión de aceptación LAB de A, después de cotejar condiciones; no se cambia agenda oficial ni se cierra ninguna casilla por inferencia. Sin merge ni despliegue."
 }
