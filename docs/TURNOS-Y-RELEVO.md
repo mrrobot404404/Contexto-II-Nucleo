@@ -32,3 +32,7 @@ Al iniciar este encargo main aparecía protected=false. La consulta de rulesets 
 
 ## Evidencia de validación local
 Con un repositorio Git bare temporal: exactamente un ganador entre dos commits hijos concurrentes; segunda adquisición y sesión ajena rechazadas; señal y cierre requieren identidad y cierre con evidencia; expiración no libera y recuperación exige evidencia. Cuatro grupos de pruebas pasaron localmente. Blob Git del script probado: e6449748fb80fe6d87cfd8095850bee323ab5b67. No son prueba de protección de main en GitHub ni de ejecución de CI del código de Núcleo.
+
+## Relevos con Gemini
+
+Todos los agentes canalizan sus solicitudes a dot. Antes de remitir el encargo, dot verifica el commit y que los archivos de lectura estén disponibles en Drive. Al recibir el resultado, dot conserva el original en Drive, actualiza el índice y deja el relevo para validación técnica y decisión de Alan. Ver [procedimiento y estados](RELEVO-GEMINI.md). Archivar en Drive no autoriza a integrar código ni a alterar permisos.
