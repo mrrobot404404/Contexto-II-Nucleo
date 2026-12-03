@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0001",
+  "agent": "GPT/Codex",
+  "session": "implementacion-turno-unico",
+  "task": "Implementar coordinación y agenda personal",
+  "scope": "Solo gobernanza y documentación; sin cambios de ejecución",
+  "work_branch": "main",
+  "base": "ad53233ab20cc606e7e7d5a58398e938f8c81f2f",
+  "updated_at": "2026-12-03T04:33:42Z",
+  "expires_at": null,
+  "evidence": "Encargo explícito del usuario en esta conversación; hora exacta de adquisición pendiente de leer del commit."
+}
