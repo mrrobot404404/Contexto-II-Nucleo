@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0006",
   "agent": "GPT/Codex",
   "session": "gpt-recepcion-gemini-r02",
@@ -8,7 +8,7 @@
   "scope": "Solo documentos de auditoría/diseño, relevo y agenda; no implementación, no despliegue",
   "work_branch": "docs/gemini-resultados-r02",
   "base": "542bd39258b68758a968044bbaacc396d0a9ba7d",
-  "updated_at": "2026-12-03T11:28:56.908Z",
-  "expires_at": "2026-12-03T12:28:56.908Z",
-  "evidence": "Encargo expreso Alan: revisar, actualizar y dar turno; dos documentos Drive recibidos."
+  "updated_at": "2026-12-03T11:30:11.327Z",
+  "expires_at": null,
+  "evidence": "PR #6, commit cacd967b6cec770a60cbab5fada8dd1d205988dd. 4/4 documentos verificados por relectura; dos informes Gemini archivados y contraste GPT. ALAN-02 recepción verificada, cierre por Alan pendiente. P1 producción/P2/P3 abiertos. Siguiente responsable DeepSeek, lectura/diseño, sin escritura Git. CI al cierre: [{\"id\":47096517361,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47096503922,\"status\":\"in_progress\",\"conclusion\":null}]. Integración pendiente; sin cambios locales pendientes."
 }
