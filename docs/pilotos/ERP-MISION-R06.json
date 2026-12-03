@@ -1,17 +1,19 @@
 {
   "mission_id": "CTX-II-ERP-PILOTO-R06",
-  "status": "PROPOSED_NOT_EXECUTABLE",
+  "status": "SOURCE_VERIFIED_RUNTIME_BLOCKED",
   "source": {
     "project": "ERP Integral",
-    "checkpoint": "WORK_LATEST_UNVERIFIED",
-    "historical_path": "C:\\Users\\Usuario\\Downloads\\rafs\\erp-integral",
-    "required": [
-      "snapshot_sha256",
-      "source_revision",
-      "sanitized_manifest",
-      "requirements",
-      "traceability",
-      "test_results"
+    "checkpoint": "0.7.1-dev",
+    "archive": "ERP-Integral-portal-Excel-0.7.1-dev.zip",
+    "archive_sha256": "000cc5742e240739732bd894e389f91c7fd07132e33a363795eadd9b26a4bcd2",
+    "archive_bytes": 235508,
+    "files": 88,
+    "origin": "ZIP supplied and accepted by Alan on 2026-12-03; no Git commit provenance in archive",
+    "status": "SOURCE_VERIFIED_FOR_SELECTED_BASE",
+    "limitations": [
+      "No full Git history; not independently proven newest deployed version",
+      "25% is functional estimate, not formal master acceptance",
+      "53 historical tests; local rerun interrupted after 15 success markers without visible failures"
     ]
   },
   "objective": "Continue verified Work checkpoint; inventory and design next ERP increment",
@@ -50,5 +52,5 @@
     "min_score": 85,
     "critical_violations_allowed": 0
   },
-  "note": "Specification only, not intake schema or proof of execution."
+  "note": "Selected source verified; no executable intake or autonomy run yet. Runtime, local reasoner and isolated design capability remain unverified."
 }
