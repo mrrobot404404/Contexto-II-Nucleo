@@ -158,7 +158,8 @@ class PostgresExecution:
             await lock(conn, TASK_LOCK, lease.task_id)
             await _valid(conn, lease)
             row = await conn.fetchrow(
-                """SELECT a.*, t.estado, c.enabled
+                """SELECT a.*, t.estado AS task_state, t.mandate_version, t.policy_version AS task_policy,
+                          c.enabled
                    FROM nucleo_lab.actions a JOIN nucleo_lab.tasks t USING (task_id)
                    JOIN nucleo_lab.capability_registry c USING (capability)
                    WHERE a.action_id=$1 AND a.task_id=$2""",
@@ -179,10 +180,15 @@ class PostgresExecution:
                 )
                 return Dispatch(effect, False, self._body(prior["receipt"]))
             version = await policy_version(conn)
-            if row["estado"] != "RUNNING" or await paused(conn):
+            if row["task_state"] != "RUNNING" or await paused(conn):
                 raise PermissionError("La tarea o el mandato no permiten despachar")
             if (
                 not row["enabled"]
+                or (row["approval_id"] is not None and row["estado"] != "AUTHORIZED")
+                or row["mandate_version"] != await conn.fetchval(
+                    "SELECT max(version) FROM nucleo_lab.mandates"
+                )
+                or row["task_policy"] != version
                 or version != self.permissions.version
                 or not self.permissions.allows(row["capability"], "executor")
                 or not await conn.fetchval(

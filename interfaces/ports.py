@@ -91,6 +91,10 @@ class Plan:
     actions: tuple[IntentoDecision, ...]
 
 
+class ApprovalResumer(Protocol):
+    async def resume_next(self) -> bool: ...
+
+
 class Workflow(Protocol):
     async def perceive(self) -> Work | None: ...
     async def interpret(self, work: Work, output: str) -> Plan: ...

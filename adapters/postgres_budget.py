@@ -146,67 +146,78 @@ class PostgresBudget:
         action_id: UUID,
         *,
         task_id: UUID | None = None,
+        connection: Connection | None = None,
     ) -> UUID:
         if money(monto) == 0:
             raise ValueError("La retención debe ser positiva")
+        if connection is not None:
+            if not connection.is_in_transaction():
+                raise ValueError("Se requiere transacción activa")
+            return await self._reserve(connection, project_id, monto, action_id, task_id)
         async with self.pool.acquire() as conn, conn.transaction():
-            if task_id is not None:
-                await lock(conn, TASK_LOCK, task_id)
-                actual_project = await conn.fetchval(
-                    "SELECT project_id FROM nucleo_lab.tasks WHERE task_id=$1",
-                    task_id,
-                )
-                if actual_project != project_id:
-                    raise BudgetUnavailable("La tarea no pertenece al proyecto")
-            await lock(conn, BUDGET_ACTION_LOCK, action_id)
-            previous = await conn.fetchrow(
-                "SELECT * FROM nucleo_lab.budget_entries WHERE action_id=$1",
-                action_id,
-            )
-            if previous is not None:
-                if (previous["project_id"], previous["amount"], previous["task_id"]) != (
-                    project_id,
-                    monto,
-                    task_id,
-                ):
-                    raise Conflict("action_id vinculado a otra retención")
-                reservation: UUID = previous["reservation_id"]
-                return reservation
-            await lock(conn, BUDGET_PROJECT_LOCK, project_id)
-            period = await conn.fetchval(f"SELECT {PERIOD}")
-            await conn.execute(
-                """
-                INSERT INTO nucleo_lab.budget_accounts (project_id, period, autorizado)
-                SELECT id, $2, (autonomous_budget_mxn * 100)::bigint
-                FROM nucleo_lab.projects WHERE id=$1 ON CONFLICT DO NOTHING
-                """,
-                project_id,
-                period,
-            )
-            await _lock_account(conn, project_id, period)
-            budget = await _budget(conn, project_id, task_id, period)
-            if monto > budget.available or (task_id is not None and not budget.allows(monto)):
-                raise InsufficientBudget("Saldo o tope de tarea insuficiente")
-            reservation = uuid4()
-            await conn.execute(
-                """INSERT INTO nucleo_lab.budget_entries
-                   (reservation_id, project_id, period, task_id, action_id, amount, status)
-                   VALUES ($1,$2,$3,$4,$5,$6,'HELD')""",
-                reservation,
-                project_id,
-                period,
+            return await self._reserve(conn, project_id, monto, action_id, task_id)
+
+    @staticmethod
+    async def _reserve(
+        conn: Connection, project_id: UUID, monto: int, action_id: UUID, task_id: UUID | None,
+    ) -> UUID:
+        if task_id is not None:
+            await lock(conn, TASK_LOCK, task_id)
+            actual_project = await conn.fetchval(
+                "SELECT project_id FROM nucleo_lab.tasks WHERE task_id=$1",
                 task_id,
-                action_id,
-                monto,
             )
-            await conn.execute(
-                """UPDATE nucleo_lab.budget_accounts SET retenciones=retenciones+$3
-                   WHERE project_id=$1 AND period=$2""",
+            if actual_project != project_id:
+                raise BudgetUnavailable("La tarea no pertenece al proyecto")
+        await lock(conn, BUDGET_ACTION_LOCK, action_id)
+        previous = await conn.fetchrow(
+            "SELECT * FROM nucleo_lab.budget_entries WHERE action_id=$1",
+            action_id,
+        )
+        if previous is not None:
+            if (previous["project_id"], previous["amount"], previous["task_id"]) != (
                 project_id,
-                period,
                 monto,
-            )
+                task_id,
+            ):
+                raise Conflict("action_id vinculado a otra retención")
+            reservation: UUID = previous["reservation_id"]
             return reservation
+        await lock(conn, BUDGET_PROJECT_LOCK, project_id)
+        period = await conn.fetchval(f"SELECT {PERIOD}")
+        await conn.execute(
+            """
+            INSERT INTO nucleo_lab.budget_accounts (project_id, period, autorizado)
+            SELECT id, $2, (autonomous_budget_mxn * 100)::bigint
+            FROM nucleo_lab.projects WHERE id=$1 ON CONFLICT DO NOTHING
+            """,
+            project_id,
+            period,
+        )
+        await _lock_account(conn, project_id, period)
+        budget = await _budget(conn, project_id, task_id, period)
+        if monto > budget.available or (task_id is not None and not budget.allows(monto)):
+            raise InsufficientBudget("Saldo o tope de tarea insuficiente")
+        reservation = uuid4()
+        await conn.execute(
+            """INSERT INTO nucleo_lab.budget_entries
+               (reservation_id, project_id, period, task_id, action_id, amount, status)
+               VALUES ($1,$2,$3,$4,$5,$6,'HELD')""",
+            reservation,
+            project_id,
+            period,
+            task_id,
+            action_id,
+            monto,
+        )
+        await conn.execute(
+            """UPDATE nucleo_lab.budget_accounts SET retenciones=retenciones+$3
+               WHERE project_id=$1 AND period=$2""",
+            project_id,
+            period,
+            monto,
+        )
+        return reservation
 
     async def confirmar(self, reservation_id: UUID, costo_real: int) -> None:
         async with self.pool.acquire() as conn, conn.transaction():

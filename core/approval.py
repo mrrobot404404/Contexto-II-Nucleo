@@ -10,6 +10,7 @@ class ApprovalState(StrEnum):
     REJECTED = "REJECTED"
     EXPIRED = "EXPIRED"
     SUPERSEDED = "SUPERSEDED"
+    CONSUMED = "CONSUMED"
 
 
 TTL = {

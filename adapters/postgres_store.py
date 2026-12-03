@@ -188,6 +188,7 @@ class PostgresStore:
         async with self.pool.acquire() as conn, conn.transaction():
             await shared(conn, PAUSE_LOCK)
             await shared(conn, POLICY_LOCK)
+            await conn.execute("SELECT nucleo_lab.lock_human_clock()")
             await lock(conn, TASK_LOCK, task_id)
             existing = await self._existing(conn, task_id, approval_id, digest)
             if existing is not None:
@@ -293,6 +294,7 @@ class PostgresStore:
         task_id: UUID,
         project_id: UUID,
         digest: str,
+        initial: State = State.CREATED,
     ) -> None:
         ref = event["payload"]["spec_ref"]
         artifact = UUID(ref["artifact_id"])
@@ -312,7 +314,7 @@ class PostgresStore:
         await conn.execute(
             """INSERT INTO nucleo_lab.tasks
                (task_id,trace_id,project_id,mandate_version,policy_version,spec_ref,estado,payload_hash)
-               VALUES ($1,$2,$3,$4,$5,$6,'CREATED',$7)""",
+               VALUES ($1,$2,$3,$4,$5,$6,$8,$7)""",
             task_id,
             UUID(event["trace_id"]),
             project_id,
@@ -320,6 +322,7 @@ class PostgresStore:
             event["policy_version"],
             artifact,
             digest,
+            initial.value,
         )
 
     async def kill_switch(self, value: bool) -> int:

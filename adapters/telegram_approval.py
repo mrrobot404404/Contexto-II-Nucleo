@@ -7,6 +7,7 @@ import base64
 import hashlib
 import hmac
 import os
+from datetime import UTC, datetime
 from typing import Protocol, cast
 from uuid import UUID
 
@@ -27,6 +28,12 @@ class Queue(Protocol):
     async def decide(
         self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str
     ) -> ApprovalState: ...
+
+
+class Presence(Protocol):
+    async def note_activity(self, at: datetime) -> bool: ...
+    async def notices(self) -> list[tuple[UUID, str]]: ...
+    async def mark_notice(self, approval_id: UUID) -> None: ...
 
 
 class Transport(Protocol):
@@ -54,13 +61,17 @@ class TelegramAPI:
 
 
 class Gateway:
-    def __init__(self, queue: Queue, transport: Transport, user_id: int, key: bytes) -> None:
+    def __init__(
+        self, queue: Queue, transport: Transport, user_id: int, key: bytes,
+        presence: Presence | None = None,
+    ) -> None:
         if user_id <= 0 or len(key) < 32:
             raise ValueError("Se requiere usuario autorizado y clave de al menos 32 bytes")
         self.queue = queue
         self.transport = transport
         self.user_id = user_id
         self.key = key
+        self.presence = presence
         self.sent: set[tuple[UUID, str]] = set()
 
     def callback(self, item: Approval, decision: ApprovalState) -> str:
@@ -73,6 +84,10 @@ class Gateway:
         await self.transport.call("sendMessage", {"chat_id": self.user_id, "text": text, **fields})
 
     async def notify(self) -> None:
+        if self.presence is not None:
+            for approval_id, notice in await self.presence.notices():
+                await self.send(notice)
+                await self.presence.mark_notice(approval_id)
         await self.queue.expire_due()
         pending = await self.queue.pending()
         active = {(item.id, item.payload_hash) for item in pending}
@@ -151,6 +166,12 @@ class Gateway:
         ):
             return
         command = message.get("text")
+        stamp = message.get("date")
+        if self.presence is not None and type(stamp) is int and 0 < stamp < 4_102_444_800:
+            await self.presence.note_activity(datetime.fromtimestamp(stamp, UTC))
+        if command == "/present":
+            await self.send("Presencia LAB recibida; las solicitudes deben revalidarse.")
+            return
         if command in ("/status", "/digest"):
             await self.queue.expire_due()
             counts = await self.queue.digest()
@@ -170,7 +191,8 @@ async def run() -> None:
     async with asyncpg.create_pool(settings.pg_url("policy"), min_size=1, max_size=2) as pool:
         async with httpx.AsyncClient(timeout=40, trust_env=False) as client:
             api = TelegramAPI(client, token)
-            gateway = Gateway(ApprovalQueue(pool), api, user_id, key)
+            queue = ApprovalQueue(pool)
+            gateway = Gateway(queue, api, user_id, key, presence=queue)
             offset = 0
             while True:
                 try:

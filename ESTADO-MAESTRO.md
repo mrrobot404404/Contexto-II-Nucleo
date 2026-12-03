@@ -17,6 +17,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 - COMPROBADO (GitHub): implementación de Approval Queue y Telegram en `baaab11`; CI completo exitoso ([ejecución 46979143951](https://github.com/mrrobot404404/Contexto-II-Nucleo/actions/runs/46979143951)).
 - COMPROBADO EN TRANSCRIPCIÓN APORTADA POR ALAN (02 dic 2026, 22:48:36 UTC): primera aprobación humana desde Telegram de solicitud ficticia de 5,001 centavos MXN en laboratorio independiente `nucleo-telegram-lab`. HTTP 202, `/status` mostró 0 pendientes y 1 aprobada; consulta PostgreSQL confirmó una decisión APPROVED, actor Telegram y coincidencia de payload_hash (`t`). No es una aprobación de ejecución ni acredita producción. Evidencia y límites en [Semana 3](docs/SEMANA-3.md).
 - COMPROBADO EN TRANSCRIPCIONES APORTADAS POR ALAN (02 dic 2026): pruebas manuales de aprobación, rechazo, expiración simulada y persistencia tras reiniciar el bot completadas. Telegram `/status`: 0 PENDING, 1 APPROVED, 1 REJECTED, 1 EXPIRED, 0 SUPERSEDED. Consulta PostgreSQL: tres filas, dos decisiones humanas con hashes coincidentes; EXPIRED sin decisión humana. El bot fue iniciado en segundo plano; operación continua no acreditada. Auditoría independiente pendiente.
+- Reanudación post-aprobación: implementación candidata de laboratorio, migración 0003 y pruebas R01–R04 añadidas; CI pendiente de comprobar. [Detalle y límites](docs/SEMANA-3-REANUDACION.md). No desplegada; no autoriza gastos ni motores reales.
 - Adaptador Ollama/LLM existente, integración real pendiente.
 - COMPROBADO (transcripción de consola): enlace directo entre nodos, transferencia bidireccional e integridad de archivo; PC oficina candidata, no certificada.
 - REPORTADO (Gemini Rev.03): TP-02 a TP-05 entregados como documentación/propuestas; FF-01 a FF-04 abiertos.
@@ -41,6 +42,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 ## 4. Índice de contexto compartido
 - [Roles y contingencia](roles.md)
 - [Entrega técnica Semana 3](docs/SEMANA-3.md)
+- [Reanudación post-aprobación](docs/SEMANA-3-REANUDACION.md)
 - [Encargo de auditoría independiente Semana 3](handoffs/SEMANA-3-CLAUDE.md)
 - [README técnico](README.md)
 - [Consolidado histórico semanas 1–2](Contexto-II-Nucleo-semanas-1-2.md)

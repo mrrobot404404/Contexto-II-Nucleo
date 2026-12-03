@@ -10,6 +10,7 @@ LAB_TRANSITIONS: TransitionTable = MappingProxyType(
         State.READY: frozenset({State.ASSIGNED}),
         State.ASSIGNED: frozenset({State.RUNNING}),
         State.RUNNING: frozenset({State.RECONCILING, State.VERIFYING, State.WAITING_APPROVAL}),
+        State.WAITING_APPROVAL: frozenset({State.READY, State.CORRECTING, State.BLOCKED}),
         State.RECONCILING: frozenset({State.BLOCKED}),
         State.VERIFYING: frozenset({State.ACCEPTED}),
     }

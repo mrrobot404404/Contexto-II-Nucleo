@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 
 from core.reservas import Etapa, IntentoDecision, ReservaTipo, aplica, evaluar_con_presupuesto
-from interfaces.ports import BudgetStore, DecisionLog, LLMProvider, Workflow
+from interfaces.ports import ApprovalResumer, BudgetStore, DecisionLog, LLMProvider, Workflow
 
 
 class Orchestrator:
@@ -13,11 +13,13 @@ class Orchestrator:
         llm: LLMProvider,
         budgets: BudgetStore,
         log: DecisionLog,
+        approvals: ApprovalResumer | None = None,
     ) -> None:
         self.workflow = workflow
         self.llm = llm
         self.budgets = budgets
         self.log = log
+        self.approvals = approvals
 
     async def _passes(self, intent: IntentoDecision, stage: Etapa) -> bool:
         if not aplica(intent, stage):
@@ -36,6 +38,9 @@ class Orchestrator:
         return False
 
     async def run_once(self) -> bool:
+        # Durable approval consumption is separate from direct action dispatch.
+        if self.approvals is not None and await self.approvals.resume_next():
+            return True
         work = await self.workflow.perceive()
         if work is None:
             return False

@@ -52,7 +52,7 @@ class ApprovalQueue:
     async def pending(self) -> list[Approval]:
         rows = await self.pool.fetch(
             """SELECT * FROM nucleo_lab.approval_requests
-               WHERE estado='PENDING' AND expires_at>clock_timestamp()
+               WHERE estado='PENDING' AND expires_at>nucleo_lab.approval_clock(created_at)
                ORDER BY expires_at,approval_id"""
         )
         return [_read(row) for row in rows]
@@ -87,7 +87,7 @@ class ApprovalQueue:
     async def expire_due(self) -> int:
         rows = await self.pool.fetch(
             """SELECT approval_id,payload_hash FROM nucleo_lab.approval_requests
-               WHERE estado='PENDING' AND expires_at<=clock_timestamp()
+               WHERE estado='PENDING' AND expires_at<=nucleo_lab.approval_clock(created_at)
                ORDER BY expires_at,approval_id LIMIT 100"""
         )
         count = 0
@@ -108,9 +108,25 @@ class ApprovalQueue:
         # Pendientes actuales y resoluciones del día en el huso ya utilizado por presupuesto.
         rows = await self.pool.fetch(
             """SELECT estado,count(*) AS total FROM nucleo_lab.approval_requests
-               WHERE (estado='PENDING' AND expires_at>clock_timestamp())
+               WHERE (estado='PENDING' AND expires_at>nucleo_lab.approval_clock(created_at))
                   OR (resolved_at AT TIME ZONE 'America/Mexico_City')::date =
                      (clock_timestamp() AT TIME ZONE 'America/Mexico_City')::date
                GROUP BY estado"""
         )
         return {str(row["estado"]): int(row["total"]) for row in rows}
+
+    async def note_activity(self, at: datetime) -> bool:
+        return bool(await self.pool.fetchval("SELECT nucleo_lab.record_human_activity($1)", at))
+
+    async def notices(self) -> list[tuple[UUID, str]]:
+        rows = await self.pool.fetch(
+            """SELECT approval_id,body FROM nucleo_lab.resume_notices
+               WHERE sent_at IS NULL ORDER BY approval_id LIMIT 100"""
+        )
+        return [(UUID(str(row["approval_id"])), str(row["body"])) for row in rows]
+
+    async def mark_notice(self, approval_id: UUID) -> None:
+        await self.pool.execute(
+            """UPDATE nucleo_lab.resume_notices SET sent_at=clock_timestamp()
+               WHERE approval_id=$1 AND sent_at IS NULL""", approval_id,
+        )
