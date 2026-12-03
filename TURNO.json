@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0009",
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0010",
   "agent": "GPT",
-  "session": "gpt-piloto-erp-48h-r06",
-  "task": "Registrar misión ERP y plan de arranque en 48 horas",
-  "scope": "Documentación y entrada de misión candidata; no motores reales, no acceso de escritura ERP, sin despliegue",
-  "work_branch": "docs/piloto-erp-48h-r06",
-  "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
-  "updated_at": "2026-12-03T12:02:00.386Z",
-  "expires_at": null,
-  "evidence": "PR #9 apilado sobre #8, commit feab46e895bdc5cc741916b672edf01733708b79. 3/3 archivos releídos idénticos. Piloto ERP objetivo 4 dic 09:00 Mérida; límite 5 dic 06:00 (48h aprox), no cambia 21 dic. Misión candidata registrada, no ejecutada. Falta checkpoint Work exacto y capacidad/motor local acreditado y autorizado; ALAN-03 delta propuesto. Codex R05 ambos CI success; siguiente ingeniería piloto, Gemini auditoría paralela de lectura y Muse/dot recuperación fuente. CI documental [{\"id\":47101592340,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47101582954,\"status\":\"in_progress\",\"conclusion\":null}]. No despliegue ni cambios locales pendientes."
+  "session": "gpt-recepcion-erp-r07",
+  "task": "Fijar fuente ERP 0.7.1-dev y relevo piloto",
+  "scope": "Documentación de procedencia y misión; sin publicar código ERP ni activar motores/servicios",
+  "work_branch": "docs/erp-base-r07",
+  "base": "feab46e895bdc5cc741916b672edf01733708b79",
+  "updated_at": "2026-12-03T12:30:21.403Z",
+  "expires_at": "2026-12-03T13:30:21.403Z",
+  "evidence": "Alan entregó ZIP 0.7.1-dev y confirmó su uso como base."
 }
