@@ -33,6 +33,16 @@ CREATE TRIGGER snapshot_approval AFTER INSERT ON nucleo_lab.approval_requests
 -- statement
 GRANT SELECT ON nucleo_lab.approval_originals,nucleo_lab.approval_decisions TO "core"
 -- statement
+CREATE FUNCTION nucleo_lab.serialize_mandate() RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+    PERFORM pg_advisory_xact_lock(80211::bigint);
+    RETURN NEW;
+END;
+$
+-- statement
+CREATE TRIGGER mandate_serialization BEFORE INSERT ON nucleo_lab.mandates
+    FOR EACH ROW EXECUTE FUNCTION nucleo_lab.serialize_mandate()
+-- statement
 CREATE TABLE nucleo_lab.human_clock (
     singleton boolean PRIMARY KEY CHECK(singleton),
     last_seen timestamptz NOT NULL
@@ -259,6 +269,7 @@ BEGIN
         END IF;
     END IF;
     IF target IN ('APPROVED','REJECTED') THEN
+        PERFORM nucleo_lab.record_human_activity(moment);
         INSERT INTO nucleo_lab.approval_decisions
             (approval_id,payload_hash,actor,decision,decided_at)
             VALUES (p_id,p_hash,p_actor,target,moment);

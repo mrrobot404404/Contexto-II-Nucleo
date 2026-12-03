@@ -7,12 +7,14 @@ import asyncpg
 import pytest
 
 from adapters.postgres_approval import ApprovalQueue
+from adapters.postgres_execution import Dispatcher
 from adapters.postgres_log import PostgresDecisionLog
 from adapters.postgres_resume import PostgresResume
 from core.approval import ApprovalState
 from core.data import Document, canonical, sha256
 from core.fsm import State, StateSnapshot
 from core.reservas import ReservaTipo
+from tests.acceptance.test_critical import BalaDouble
 from tests.conftest import Lab
 from tests.fixtures import create_request
 
@@ -146,3 +148,31 @@ async def test_legacy_no_autoriza_accion_inventada(lab: Lab) -> None:
     )
     assert await resumer(lab).resume(sub.id) == "CORRECTING"
     assert await lab.pools["core"].fetchval("SELECT count(*) FROM nucleo_lab.actions") == 0
+
+async def test_r04_reinicio_despacho_con_recibo_perdido(lab: Lab) -> None:
+    approval, task, request = await approved(lab)
+    assert await resumer(lab).resume(approval) == "READY"
+    action_id = await lab.pools["core"].fetchval(
+        "SELECT action_id FROM nucleo_lab.actions WHERE approval_id=$1", approval
+    )
+    payload = request["event"]["payload"]["resume_action"]["payload"]
+    for target in (State.ASSIGNED, State.RUNNING):
+        snapshot = await lab.store.get(task)
+        assert snapshot is not None
+        assert await lab.store.transition(task, snapshot, target, "LAB", "Simulación")
+    lease = await lab.lease(task)
+    bala = BalaDouble(lose_response=True, actual=80)
+    assert await Dispatcher(lab.execution, bala).dispatch(lease, action_id, payload) is None
+    assert bala.sends == 1
+    assert await lab.store.block_unknown(task)
+    await lab.expire(lease)
+    await lab.reconnect()
+    assert await resumer(lab).resume(approval) == "CONSUMED"
+    new_lease = await lab.lease(task, "reconciler", reconcile=True)
+    worker = Dispatcher(lab.execution, bala)
+    assert await worker.dispatch(new_lease, action_id, payload) is None
+    receipt = await worker.reconcile(new_lease, action_id, payload)
+    assert receipt is not None and receipt["status"] == "CONFIRMED"
+    assert (bala.sends, bala.reads) == (1, 1)
+    balance = await lab.budget.snapshot(lab.project, task)
+    assert (balance.held, balance.exposure, balance.confirmed) == (0, 0, 80)

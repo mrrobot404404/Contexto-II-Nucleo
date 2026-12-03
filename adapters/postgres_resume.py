@@ -13,8 +13,15 @@ import asyncpg
 from asyncpg import Connection, Pool, Record
 
 from adapters.postgres_budget import PostgresBudget
-from adapters.postgres_common import PAUSE_LOCK, POLICY_LOCK, TASK_LOCK, lock, paused
-from adapters.postgres_common import policy_version, shared
+from adapters.postgres_common import (
+    PAUSE_LOCK,
+    POLICY_LOCK,
+    TASK_LOCK,
+    lock,
+    paused,
+    policy_version,
+    shared,
+)
 from adapters.postgres_log import append_in
 from adapters.postgres_store import PostgresStore, _cas
 from config.lab import LAB_TRANSITIONS

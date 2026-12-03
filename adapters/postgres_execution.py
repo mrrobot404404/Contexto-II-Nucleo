@@ -184,11 +184,13 @@ class PostgresExecution:
                 raise PermissionError("La tarea o el mandato no permiten despachar")
             if (
                 not row["enabled"]
-                or (row["approval_id"] is not None and row["estado"] != "AUTHORIZED")
-                or row["mandate_version"] != await conn.fetchval(
-                    "SELECT max(version) FROM nucleo_lab.mandates"
-                )
-                or row["task_policy"] != version
+                or (row["approval_id"] is not None and (
+                    row["estado"] != "AUTHORIZED"
+                    or row["mandate_version"] != await conn.fetchval(
+                        "SELECT max(version) FROM nucleo_lab.mandates"
+                    )
+                    or row["task_policy"] != version
+                ))
                 or version != self.permissions.version
                 or not self.permissions.allows(row["capability"], "executor")
                 or not await conn.fetchval(
