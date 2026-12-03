@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0007",
-  "agent": "GPT — sustitución técnica de DeepSeek",
-  "session": "gpt-direccion-tecnica-r03",
-  "task": "Dictamen técnico R03 y criterios de aceptación H01-H03, TTL, digest y receptor Bala",
-  "scope": "Diseño documental; sin código, despliegue ni cambio de mandato. PR apilado sobre PR #6.",
-  "work_branch": "docs/gpt-direccion-tecnica-r03",
-  "base": "cacd967b6cec770a60cbab5fada8dd1d205988dd",
-  "updated_at": "2026-12-03T11:35:40.248Z",
-  "expires_at": null,
-  "evidence": "PR #7 apilado sobre #6, commit 265a075e7e71acb8aa2d1076fc81b1f33f50b5ff; 3/3 documentos releídos idénticos. Dictamen sustituto R03 y criterios P1/P2/P3, TTL, digest y receptor Bala; ALAN-01 actualizado, original DeepSeek no recuperado, aceptación humana pendiente. Próximo GPT/Codex paquete A P2/P3 LAB, sujeto a alcance autorizado; Gemini reauditoría. CI: [{\"id\":47097400565,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47097390657,\"status\":\"in_progress\",\"conclusion\":null}]. Integración pendiente; sin cambios locales pendientes ni ejecución."
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0008",
+  "agent": "GPT/Codex",
+  "session": "gpt-ingenieria-lab-r04",
+  "task": "Paquete A inicial: reconexión y auditoría LAB, fecha objetivo producción",
+  "scope": "Código y pruebas aisladas en rama; sin conexiones reales, servicios, gastos o integración main",
+  "work_branch": "lab/gpt-correcciones-r04",
+  "base": "265a075e7e71acb8aa2d1076fc81b1f33f50b5ff",
+  "updated_at": "2026-12-03T11:42:52.700Z",
+  "expires_at": "2026-12-03T12:42:52.700Z",
+  "evidence": "Alan autorizó correcciones LAB y solicitó fecha promesa de producción."
 }
