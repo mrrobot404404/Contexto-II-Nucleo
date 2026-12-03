@@ -9,6 +9,7 @@
 Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.md](./roles.md), documento oficial de roles, límites y contingencia. Alan autorizó expresamente a GPT a sustituir temporalmente a Codex para implementar la semana 3 en laboratorio. No cambia la arquitectura ni los roles permanentes.
 
 ## 1. Estado ejecutivo
+- **PRIORIDAD HUMANA (2 dic 2026):** el objetivo es que Núcleo aprenda a identificar y seleccionar estrategias que generen dinero y Bala las ejecute con intervención humana mínima, dentro de límites autorizados. No hay ingresos autónomos acreditados. GPT cubre temporalmente la ingeniería de Codex. Meta de capacidad: Bala 14B y PC alrededor de 28B; compra condicionada a evidencia, sin autorización de gasto. Herramienta R01 preparada y probada localmente 7/7 según su log; diagnósticos reales, inferencia y aprendizaje todavía pendientes. [Evaluación 14B/28B](docs/EVALUACION-14B-28B.md) · [Relevo GPT](handoffs/2026-12-02-GPT-R02.md).
 - Fase de trabajo: semana 3, exclusivamente laboratorio en el alcance técnico aquí acreditado.
 - COMPROBADO (repositorio): código base de semanas 1–2, FastAPI, PostgreSQL/pgvector, FSM, reservas, adaptadores, migraciones, pruebas y CI. Los tres commits hasta c5e9386 tienen CI exitoso.
 - REPORTADO (R01): 45 pruebas superadas; no se ha cotejado aquí el conteo individual de logs.
@@ -37,7 +38,7 @@ Antes de proponer cambios, escribir código o sugerir estrategias, leer [roles.m
 3. Registrar/atender P1 de Bala: presupuesto global de hilos y fidelidad UTF-8; recuperar manifiesto v0.6 y acreditar rollback.
 4. Recuperar FF-01 (contrato v0.5), FF-02 (propuesta organizacional), FF-03 (integridad REV04); FF-04 queda para decisión económica humana.
 5. Cotejar contrato Núcleo–Bala, fencing, recibos, idempotencia y prueba integral PostgreSQL; incorporar Watchdog conforme a mandato.
-6. Optimizar PC oficina, medir RAM disponible, definir límites operativos; motores reales solo con autorización separada.
+6. **Prioridad operativa de Alan: evaluar Bala 14B y PC ~28B.** Recibir los dos diagnósticos, determinar viabilidad y ejecutar benchmark de modelos solo tras autorización de carga; decidir compra con evidencia. Después evaluar ciclo de aprendizaje económico en simulación con métricas antes/después. No se ha entrenado un modelo ni generado ingresos acreditados. GPT/Codex responsable técnico; DeepSeek valida estrategia; dot señala desviaciones; Muse conserva evidencias; Claude verifica independientemente, sin atribuir aceptación a otros agentes. [Plan](docs/EVALUACION-14B-28B.md).
 7. Proponer protección de main con nucleo-ci; no cambiar configuraciones unilateralmente.
 
 ## 4. Índice de contexto compartido

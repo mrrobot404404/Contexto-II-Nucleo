@@ -7,7 +7,7 @@ Repositorio privado: https://github.com/mrrobot404404/Contexto-II-Nucleo
 Rama oficial: main. Referencia al preparar este protocolo: ccbc45a7727541800cc6cb4fdb4637911a4c3094.
 
 ## 0. Turno único y agenda de Alan (obligatorio)
-Antes de cualquier interacción de Contexto II leer [turno vigente](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1), verificar su [estado autoritativo](https://github.com/mrrobot404404/Contexto-II-Nucleo/blob/coord/turno/TURNO.json) y consultar [PENDIENTES-ALAN.md](../PENDIENTES-ALAN.md). Aplicar [protocolo de turnos y relevo](../docs/TURNOS-Y-RELEVO.md). Cualquier agente debe entregar al publicador el delta de agenda o declarar agenda sin cambios; no adquiere permisos por esta regla. Los lectores no se bloquean. Ningún escritor empieza sin turno confirmado.
+Antes de cualquier interacción de Contexto II leer [turno vigente](https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/1), verificar su [estado autoritativo](https://github.com/mrrobot404404/Contexto-II-Nucleo/blob/coord/turno/TURNO.json) y consultar [PENDIENTES-ALAN.md](../PENDIENTES-ALAN.md). Aplicar [protocolo de turnos y relevo](../docs/TURNOS-Y-RELEVO.md). Cualquier agente debe entregar al publicador el delta de agenda o declarar agenda sin cambios; no adquiere permisos por esta regla. Los lectores no se bloquean. Ningún cambio compartido ni integración en main empieza sin turno confirmado. Los informes individuales de cada agente pueden redactarse en paralelo y publicarse en su propia rama dentro de los permisos existentes.
 
 ## 1. Inicio de cada sesión de trabajo
 
@@ -39,7 +39,7 @@ Atender consultas de memoria, pgvector, cadena de auditoría y trazabilidad cuan
 Leer fuentes autorizadas en modo lectura. Elaborar Cuadro de Relevo: agente evaluado, tarea, archivos entregados, estado de pruebas, enlace y commit, pendientes y fuentes. Entregar a Alan para validación y distribución; no revisar código como auditor, escribir archivos del repositorio ni modificar BD.
 
 ### GPT/Codex — Ingeniería de Software
-Conservar la implementación actual, comprobar el CI y atender hallazgos y diseños tras autorización expresa de Alan. No introducir reglas de negocio ni ejecutar integraciones reales sin mandato. La sustitución temporal de Codex por GPT no modifica roles permanentes.
+Conservar la implementación actual, comprobar el CI y atender hallazgos y diseños tras autorización expresa de Alan. No introducir reglas de negocio ni ejecutar integraciones reales sin mandato. La sustitución temporal de Codex por GPT no modifica roles permanentes. Prioridad técnica indicada por Alan el 2 dic: evaluación de Bala 14B y PC 28B aproximadamente, condicionada a mediciones antes de comprar, y aprendizaje económico medible. [Evaluación](../docs/EVALUACION-14B-28B.md).
 
 ## 3. Formato común de entrega
 
@@ -51,7 +51,7 @@ Cada agente devuelve un documento Markdown UTF-8 a Alan, identificado por agente
 - Propuestas, riesgos, criterios de aceptación y siguiente destinatario sugerido.
 - Estado de autorización: decisión humana identificable o PROPUESTO — PENDIENTE DE ALAN.
 
-Nombre sugerido: handoffs/AAAA-MM-DD-AGENTE-RXX.md. Los agentes sin escritura entregan el contenido a Alan; el nombre no concede permisos de publicación. No sobrescribir relevos históricos. Alan o un agente expresamente autorizado registra los resultados y actualiza el estado maestro según roles.md.
+Nombre obligatorio y único por agente y ronda: handoffs/AAAA-MM-DD-AGENTE-RXX.md. Cada agente redacta exclusivamente su propio relevo. Incluir expresamente qué hice y entregué, qué quedó pendiente y quién lo atiende, y acción que necesito de Alan (concreta o ninguna). Dot consolida los relevos recibidos en su Cuadro de Relevo sin auditar código. Solo acciones explícitas para Alan pasan a su agenda. Los agentes sin escritura entregan el contenido a Alan; el nombre no concede permisos de publicación. No sobrescribir relevos históricos. Alan o un agente expresamente autorizado registra los resultados y actualiza el estado maestro según roles.md.
 
 ## 4. Límites
 
