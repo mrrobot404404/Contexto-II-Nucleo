@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0013-GPT-DIR",
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0014-PUENTE",
   "agent": "GPT",
-  "session": "gpt-direccion-20261203",
-  "task": "Dictamen de puertas de producción y relevo de ingeniería",
-  "scope": "Registro documental en issues; sin cambios de código ni main, sin despliegue",
+  "session": "gpt-puente-codex-20261203",
+  "task": "Abrir canal de órdenes y evidencias GPT-Codex",
+  "scope": "Coordinación documental únicamente; sin cambios de código, servicios ni main",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Dictamen y orden técnica: issue #13 comentario 7398569458; CI 80/80 acreditado, P1 presencia residual estática, producción NO-GO. Delegación técnica de Alan y prioridad hoy documentadas; delta agenda propuesto, ALAN-05/02/03/04 no cerradas. Sin cambios al candidato/main, sin pruebas nuevas, sin despliegue. Relevo al publicador/ingeniería y auditoría independiente.",
-  "updated_at": "2026-12-04T02:06:00.768Z",
-  "expires_at": null
+  "evidence": "Alan ordena comenzar experimento GPT director, Codex puente y ejecutor, Alan supervisor.",
+  "updated_at": "2026-12-04T02:20:22.001Z",
+  "expires_at": "2026-12-04T03:20:22.001Z"
 }
