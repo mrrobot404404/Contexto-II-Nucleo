@@ -277,8 +277,8 @@ class Gateway:
         if (self.presence is not None and self.presence_signer is not None
                 and type(stamp) is int and 0 < stamp < 4_102_444_800
                 and type(nonce) is int and 0 <= nonce <= MAX_BIGINT):
-            proof = self.presence_signer.sign(self.user_id, self.user_id, stamp, nonce)
-            confirmed = await self.presence.note_activity(proof)
+            presence_proof = self.presence_signer.sign(self.user_id, self.user_id, stamp, nonce)
+            confirmed = await self.presence.note_activity(presence_proof)
         if command == "/present":
             result = ("Presencia LAB confirmada. Las solicitudes requieren revalidación."
                       if confirmed else "No se pudo confirmar la presencia LAB.")
