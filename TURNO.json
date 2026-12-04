@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-GPT-P1B-AUD-FIX-RELEVO-02",
   "agent": "GPT",
   "session": "gpt-chat-continuidad-20261204-0258",
@@ -8,7 +8,7 @@
   "scope": "LAB exclusivamente, sin merge ni despliegue",
   "work_branch": "lab/gpt-p1b-audit-fix",
   "base": "a9942d4dca26b1e82979aaef1824b3767ff0c0cf",
-  "evidence": "Ingeniería terminada; CI #74 91/91, candidato b346dd108206e5a574d8a54c6e3153840930c447 congelado, PR #16 borrador. Entrega https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7406752116. No continuar escritura. Pendiente decisión de Alan sobre liberar turno, revisión independiente Gemini y decisiones normativas; producción NO-GO.",
-  "updated_at": "2026-12-04T09:02:32Z",
-  "expires_at": "2026-12-04T09:58:44Z"
+  "evidence": "Conciliación por el publicador bajo la nueva orden expresa de Alan de adquirir el turno exclusivo de Bala. GPT entregó su ingeniería congelada en #14 comentario 7406752116. Se verificaron PR #16, rama b346dd108206e5a574d8a54c6e3153840930c447 y CI #74 verde. El turno estaba vencido. Se preservan PR, auditoría pendiente y copia local de ORDEN-002.",
+  "updated_at": "2026-12-04T17:05:43.000Z",
+  "expires_at": null
 }
