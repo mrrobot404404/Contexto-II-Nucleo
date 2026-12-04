@@ -364,7 +364,10 @@ def private_signing_key(path: Path) -> bytes:
         raise ValueError("No se pueden verificar permisos privados de la clave")
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, encoding="ascii") as handle:
-        mode = os.fstat(handle.fileno()).st_mode
+        info = os.fstat(handle.fileno())
+        if info.st_uid != os.geteuid():
+            raise ValueError("La clave de firma debe pertenecer al usuario efectivo")
+        mode = info.st_mode
         if not stat.S_ISREG(mode) or stat.S_IMODE(mode) not in (0o400, 0o600):
             raise ValueError("La clave de firma requiere archivo regular 0400 o 0600")
         key = bytes.fromhex(handle.read().strip())
