@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "status": "LIBRE",
-  "turn_id": "f5c7fea3743445b4afca00c2ece85967",
+  "turn_id": "6f8f716f8efe4898a71876f2b6b4becb",
   "agent": "Codex",
-  "session": "codex-orden-001-20261203-mx",
-  "task": "Acuse y resultado de ORDEN-001 en la incidencia 14",
-  "scope": "Coordinación documental, comprobaciones de lectura de Bala Server y propuesta P1/B. Publicación de acuse, resultado y espejo de turno.",
+  "session": "codex-orden-001-entrega-20261204-mx",
+  "task": "Publicar el resultado de ORDEN-001 en la incidencia 14",
+  "scope": "Registro de evidencias de lectura, bloqueo de acceso a Bala Server y propuesta de etapa B. Entrega documental y espejo de turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Sesión titular retomada por indicación de Alan. Se cotejaron el acuse 7398990113, el espejo 7398992323, el HEAD de control 33948d0, main 542bd39 y el candidato ac9f7bb. La consulta local está preservada, el resultado sigue pendiente y el servidor rechazó la autenticación SSH. Recuperación explícita de la reserva vencida para publicar la entrega.",
-  "updated_at": "2026-12-04T07:20:02.000Z",
-  "expires_at": null
+  "evidence": "Acuse 7398990113 y recuperación conciliada en b74090ac92e426a351ed687a7ab4025ab31acf52; la incidencia 14 solo contiene el acuse y el candidato continúa congelado.",
+  "version": 1,
+  "status": "OCUPADO",
+  "updated_at": "2026-12-04T07:22:13.000Z",
+  "expires_at": "2026-12-04T08:22:13.000Z"
 }
