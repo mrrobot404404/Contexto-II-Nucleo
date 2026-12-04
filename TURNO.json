@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-GPT-P1B-20261204-0823",
   "agent": "GPT",
   "session": "gpt-relevo-p1b-20261204",
@@ -8,7 +8,7 @@
   "scope": "Recuperación de cinco cambios aportados, pruebas y CI en rama nueva de laboratorio, sin despliegue ni merge",
   "work_branch": "lab/gpt-p1-b-relevo",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Autorización expresa de Alan; cierre anterior documentado, sin asumir identidad de Codex; agenda sin cambios.",
-  "updated_at": "2026-12-04T08:23:04Z",
-  "expires_at": "2026-12-04T09:23:04Z"
+  "evidence": "P1-B implementación y CI concluidos. PR #15 a9942d4dca26b1e82979aaef1824b3767ff0c0cf, push 47297868107 y PR 47297875235 success 85/85 cada uno. Entrega verificada https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7406030522. Auditoría independiente, restauración, P1-C pendientes; P2/P3 LAB condicional. No merge ni despliegue, agenda sin cambios.",
+  "updated_at": "2026-12-04T08:30:44Z",
+  "expires_at": null
 }
