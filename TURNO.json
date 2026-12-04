@@ -1,14 +1,14 @@
 {
   "version": 1,
   "status": "OCUPADO",
-  "turn_id": "CTX-GPT-P1B-AUD-FIX",
+  "turn_id": "CTX-GPT-P1B-AUD-FIX-RELEVO-02",
   "agent": "GPT",
-  "session": "gpt-p1b-audit-fix",
+  "session": "gpt-chat-continuidad-20261204-0258",
   "task": "Correcciones auditoría Gemini P1-B",
   "scope": "LAB exclusivamente, sin merge ni despliegue",
   "work_branch": "lab/gpt-p1b-audit-fix",
   "base": "a9942d4dca26b1e82979aaef1824b3767ff0c0cf",
-  "evidence": "P1-B implementación y CI concluidos. PR #15 a9942d4dca26b1e82979aaef1824b3767ff0c0cf, push 47297868107 y PR 47297875235 success 85/85 cada uno. Entrega verificada https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7406030522. Auditoría independiente, restauración, P1-C pendientes; P2/P3 LAB condicional. No merge ni despliegue, agenda sin cambios.",
-  "updated_at": "2026-12-04T08:46:02.617Z",
-  "expires_at": "2026-12-04T09:46:02.617Z"
+  "evidence": "Relevo expreso Alan: Corrige y termina. Turno anterior revocado por relevo; rama verificada en 97ee40a3e5e3bc699dabe63c9190edc69b4a5591, sin commits posteriores. CI #63 87/87, #66 restore falló por incompatibilidad cliente PostgreSQL. No se acredita detención de sesión anterior; no debe escribir sin nuevo turno.",
+  "updated_at": "2026-12-04T08:58:44Z",
+  "expires_at": "2026-12-04T09:58:44Z"
 }
