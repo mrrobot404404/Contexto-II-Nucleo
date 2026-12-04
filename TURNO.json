@@ -6,9 +6,9 @@
   "scope": "Registro de evidencias de lectura, bloqueo de acceso a Bala Server y propuesta de etapa B. Entrega documental y espejo de turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Acuse 7398990113 y recuperación conciliada en b74090ac92e426a351ed687a7ab4025ab31acf52; la incidencia 14 solo contiene el acuse y el candidato continúa congelado.",
+  "evidence": "RESULTADO ORDEN-001 publicado y releído en https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7404680487. CI existente de A comprobado en los dos jobs (80/80). Propuesta P1/B entregada; lectura real de ambos PostgreSQL, recursos y repositorios pendiente de acceso SSH autorizado. Candidato A y main verificados en sus cabeceras previas. Agenda de decisiones sin cambios.",
   "version": 1,
-  "status": "OCUPADO",
-  "updated_at": "2026-12-04T07:22:13.000Z",
-  "expires_at": "2026-12-04T08:22:13.000Z"
+  "status": "LIBRE",
+  "updated_at": "2026-12-04T07:27:06.000Z",
+  "expires_at": null
 }
