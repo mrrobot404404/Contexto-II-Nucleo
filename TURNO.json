@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "f5c7fea3743445b4afca00c2ece85967",
   "agent": "Codex",
   "session": "codex-orden-001-20261203-mx",
@@ -8,7 +8,7 @@
   "scope": "Coordinación documental, comprobaciones de lectura de Bala Server y propuesta P1/B. Publicación de acuse, resultado y espejo de turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Trabajo anterior conciliado. La recuperación documental quedó verificada y entregada localmente.",
-  "updated_at": "2026-12-04T02:28:17Z",
-  "expires_at": "2026-12-04T03:28:17.000Z"
+  "evidence": "Sesión titular retomada por indicación de Alan. Se cotejaron el acuse 7398990113, el espejo 7398992323, el HEAD de control 33948d0, main 542bd39 y el candidato ac9f7bb. La consulta local está preservada, el resultado sigue pendiente y el servidor rechazó la autenticación SSH. Recuperación explícita de la reserva vencida para publicar la entrega.",
+  "updated_at": "2026-12-04T07:20:02.000Z",
+  "expires_at": null
 }
