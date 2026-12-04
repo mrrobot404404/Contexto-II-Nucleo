@@ -6,9 +6,9 @@
   "scope": "Evidencia adicional de empaquetado y demostración local. Publicar los hashes, el avance del encargo y el estado del turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Resultado 7404680487 conservado. Entrega local verificada tras extraer el archivo. El informe autenticado de Bala Server sigue pendiente.",
+  "evidence": "Entrega local de laboratorio registrada y releída en https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7404872873. ZIP y manifiesto verificados, demostraciones aisladas de los dos componentes y página local comprobadas. Falta lectura autenticada del servidor y validación del ciclo conjunto. Agenda de decisiones sin cambios.",
   "version": 1,
-  "status": "OCUPADO",
-  "updated_at": "2026-12-04T07:35:59.000Z",
-  "expires_at": "2026-12-04T08:35:59.000Z"
+  "status": "LIBRE",
+  "updated_at": "2026-12-04T07:36:58.000Z",
+  "expires_at": null
 }
