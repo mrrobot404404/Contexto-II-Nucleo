@@ -6,9 +6,9 @@
   "scope": "Rama B desde A, autenticación de presencia, migración aditiva, pruebas y CI, PR borrador y entrega por etapa en #14. Evaluación de alcance P2 sin cambios innecesarios. C sujeto a evaluación de B.",
   "work_branch": "lab/codex-p1-b-presencia",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Orden autorizada 7405483667, turno GPT cerrado en b53cb6f. Entrega local de ORDEN-001 preservada y diagnóstico autenticado aportado por Alan.",
+  "evidence": "Revocación expresa del propietario Alan: «Cancela el turno de Codex y asume su trabajo». Captura indica cuota agotada; cinco cambios entregados por texto (dos fragmentos de diff, tres archivos nuevos). Rama remota de Codex sigue en A. No se ha comprobado byte a byte el árbol local ni se ha detenido remotamente el proceso. Rama Codex intacta; no reanudar escritura sin turno nuevo.",
   "version": 1,
-  "status": "OCUPADO",
-  "updated_at": "2026-12-04T08:07:13.000Z",
-  "expires_at": "2026-12-04T09:07:13.000Z"
+  "status": "LIBRE",
+  "updated_at": "2026-12-04T08:23:04Z",
+  "expires_at": null
 }
