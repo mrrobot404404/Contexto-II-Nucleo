@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import asyncpg
+import pytest
 
 from adapters.postgres_approval import ApprovalQueue
 from adapters.postgres_log import PostgresDecisionLog
@@ -110,3 +111,69 @@ async def test_p1_presence_logical_restore(lab: Lab, tmp_path: Path) -> None:
         await restored.close()
         await control.execute(f'DROP DATABASE IF EXISTS "{target}" WITH (FORCE)')
         await control.close()
+
+
+async def physical_tool(container: str, *args: str) -> str:
+    proc = await asyncio.create_subprocess_exec(
+        "docker", "exec", "--user", "postgres", container, *args,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=90)
+    except TimeoutError:
+        proc.kill()
+        await proc.wait()
+        raise
+    assert proc.returncode == 0, stderr.decode()
+    return stdout.decode().strip()
+
+
+async def test_p1_physical_restore_ci(lab: Lab) -> None:
+    # Physical backup is deliberately restricted to the disposable CI service.
+    container = os.environ.get("NUCLEO_TEST_PG_CONTAINER")
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not container:
+        pytest.skip("Respaldo físico reservado al servicio efímero de CI")
+    source = lab.settings.pg_database
+    assert source.startswith("nucleo_test_")
+    approval, _, _ = await approved(lab)
+    owner = lab.pools["postgres"]
+    await owner.execute("UPDATE nucleo_lab.human_clock SET last_seen=now()-interval '10 seconds'")
+    stamp = int(await owner.fetchval("SELECT extract(epoch FROM clock_timestamp())")) - 2
+    proof = lab.presence_signer.sign(123, 123, stamp, 901)
+    assert await ApprovalQueue(lab.pools["policy"]).note_activity(proof)
+    log = PostgresDecisionLog(lab.pools["audit"])
+    checkpoint = await log.head()
+    assert checkpoint.seq > 0 and await log.verificar_cadena(checkpoint)
+    root = await physical_tool(container, "mktemp", "-d", "/tmp/nucleo-p1b-physical.XXXXXXXX")
+    assert root.startswith("/tmp/nucleo-p1b-physical.") and "/" not in root.removeprefix("/tmp/nucleo-p1b-physical.")
+    data, socket = root + "/data", root + "/socket"
+    started = False
+    try:
+        await physical_tool(container, "mkdir", socket)
+        await physical_tool(
+            container, "pg_basebackup", "-h", "/var/run/postgresql", "-p", "5432",
+            "-U", "postgres", "--no-password", "-D", data, "-Fp", "-Xs", "-c", "fast",
+        )
+        await physical_tool(container, "pg_verifybackup", data)
+        await physical_tool(
+            container, "pg_ctl", "-D", data, "-l", root + "/restore.log",
+            "-o", f"-p 55433 -h '' -k {socket}", "-w", "start",
+        )
+        started = True
+        sql = (
+            "SELECT (SELECT version_num FROM alembic_version_nucleo_lab),"
+            "(SELECT estado FROM nucleo_lab.approval_requests WHERE approval_id="
+            f"'{approval}'::uuid),"
+            "(SELECT count(*) FROM nucleo_lab.presence_receipts WHERE nonce=901 AND confirmed),"
+            "(SELECT log_seq FROM nucleo_lab.decision_log ORDER BY log_seq DESC LIMIT 1),"
+            "(SELECT entry_hash FROM nucleo_lab.decision_log ORDER BY log_seq DESC LIMIT 1)"
+        )
+        result = await physical_tool(
+            container, "psql", "-XAt", "-v", "ON_ERROR_STOP=1", "--no-password",
+            "-h", socket, "-p", "55433", "-U", "postgres", "-d", source, "-c", sql,
+        )
+        assert result == f"0006_p1_presence|APPROVED|1|{checkpoint.seq}|{checkpoint.hash}"
+    finally:
+        if started:
+            await physical_tool(container, "pg_ctl", "-D", data, "-m", "fast", "-w", "stop")
+        await physical_tool(container, "rm", "-rf", "--", root)
