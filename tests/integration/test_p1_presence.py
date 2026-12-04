@@ -7,6 +7,8 @@ import pytest
 
 from adapters.postgres_approval import ApprovalQueue
 from adapters.postgres_log import PostgresDecisionLog
+from adapters.telegram_approval import Gateway
+from core.data import Document
 from core.presence_signature import PresenceSigner
 from tests.conftest import Lab
 
@@ -75,3 +77,93 @@ async def test_presence_privileges_and_key_domain(lab: Lab) -> None:
     with pytest.raises(asyncpg.PostgresError):
         await admin.execute("UPDATE nucleo_lab.approval_signing_key SET secret=$1",
                             lab.presence_signer.key)
+
+
+class PresenceTransport:
+    def __init__(self) -> None:
+        self.messages: list[object] = []
+
+    async def call(self, method: str, payload: Document) -> object:
+        if method == "answerCallbackQuery":
+            return True
+        assert method == "sendMessage"
+        self.messages.append(payload["text"])
+        return {"message_id": 1}
+
+
+async def test_gateway_presence_rotation(lab: Lab) -> None:
+    admin = lab.pools["postgres"]
+    queue = ApprovalQueue(lab.pools["policy"])
+    transport = PresenceTransport()
+    await admin.execute("UPDATE nucleo_lab.human_clock SET last_seen=now()-interval '10 seconds'")
+    timestamp = int(await admin.fetchval("SELECT extract(epoch FROM clock_timestamp())")) - 3
+    before = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+
+    def update(nonce: int, stamp: int = timestamp) -> Document:
+        return {"update_id": nonce, "message": {"from": {"id": 123},
+                "chat": {"id": 123, "type": "private"}, "date": stamp,
+                "text": "/present"}}
+
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue)
+    await gateway.handle(update(100))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == before
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
+                      presence_signer=lab.presence_signer)
+    await gateway.handle(update(101))
+    assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
+    confirmed = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+    assert confirmed == datetime.fromtimestamp(timestamp, UTC)
+    await admin.execute("UPDATE nucleo_lab.presence_keys SET material=NULL")
+    await gateway.handle(update(102, timestamp + 1))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    new = PresenceSigner("gateway-v2", b"r" * 32)
+    await admin.execute(
+        "INSERT INTO nucleo_lab.presence_keys(kid,actor_id,material) VALUES($1,123,$2)",
+        new.kid, new.key,
+    )
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
+                      presence_signer=new)
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == confirmed
+    await gateway.handle(update(103))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == confirmed
+    await gateway.handle(update(104, timestamp + 1))
+    assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == (
+        datetime.fromtimestamp(timestamp + 1, UTC)
+    )
+
+
+async def test_gateway_presence_channel_and_callback(lab: Lab) -> None:
+    admin = lab.pools["postgres"]
+    queue = ApprovalQueue(lab.pools["policy"])
+    transport = PresenceTransport()
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
+                      signing_key=lab.signing_key, presence_signer=lab.presence_signer)
+    await admin.execute("UPDATE nucleo_lab.human_clock SET last_seen=now()-interval '10 seconds'")
+    before = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+    stamp = int(await admin.fetchval("SELECT extract(epoch FROM clock_timestamp())")) - 2
+    for sender, chat in (
+        ({"id": 124}, {"id": 123, "type": "private"}),
+        ({"id": 123}, {"id": 124, "type": "private"}),
+        ({"id": 123}, {"id": 123, "type": "group"}),
+        ({"id": 123, "is_bot": True}, {"id": 123, "type": "private"}),
+    ):
+        await gateway.handle({"update_id": 200, "message": {
+            "from": sender, "chat": chat, "date": stamp, "text": "/present",
+        }})
+    await gateway.handle({"update_id": 201, "callback_query": {
+        "id": "synthetic", "data": "invalid", "from": {"id": 123},
+        "message": {"chat": {"id": 123, "type": "private"}, "date": stamp},
+    }})
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == before
+    assert await admin.fetchval("SELECT count(*) FROM nucleo_lab.presence_receipts") == 0
+    await gateway.handle({"update_id": 202, "message": {
+        "from": {"id": 123}, "chat": {"id": 123, "type": "private"},
+        "date": stamp, "text": "mensaje privado",
+    }})
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == (
+        datetime.fromtimestamp(stamp, UTC)
+    )
+    assert await admin.fetchval("SELECT count(*) FROM nucleo_lab.presence_receipts") == 1

@@ -42,6 +42,14 @@ jobs:
           printf 'NUCLEO_SECRETS_DIR=%s\n' "$secret_dir" >> "$GITHUB_ENV"
           uv run --locked python -m migrations.bootstrap_roles
       - run: uv run --locked alembic upgrade head
+      - name: Verificar cliente PostgreSQL del servicio efímero
+        env:
+          NUCLEO_TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$NUCLEO_TEST_PG_CONTAINER" pg_dump --version
+          docker exec "$NUCLEO_TEST_PG_CONTAINER" pg_restore --version
       - run: uv run --locked pytest tests/integration
+        env:
+          NUCLEO_TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
       - run: uv run --locked pytest tests/acceptance
       - run: uv run --locked alembic upgrade head

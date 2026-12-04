@@ -200,6 +200,6 @@ async def lab() -> AsyncIterator[Lab]:
             yield fixture
         finally:
             await fixture.close()
-            await admin.execute(f'DROP DATABASE "{name}" WITH (FORCE)')
+            await admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
     finally:
         await admin.close()
