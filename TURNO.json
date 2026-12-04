@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0014-PUENTE",
   "agent": "GPT",
   "session": "gpt-puente-codex-20261203",
@@ -8,7 +8,7 @@
   "scope": "Coordinación documental únicamente; sin cambios de código, servicios ni main",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Alan ordena comenzar experimento GPT director, Codex puente y ejecutor, Alan supervisor.",
-  "updated_at": "2026-12-04T02:20:22.001Z",
-  "expires_at": "2026-12-04T03:20:22.001Z"
+  "evidence": "Issue #14 publicado y verificado abierto: canal GPT director / Codex puente y ejecutor / Alan supervisor; ORDEN-001 pendiente de acuse Codex. Sin cambios de código ni servicios; agenda sin cambios. No producción. Se libera turno para Codex.",
+  "updated_at": "2026-12-04T02:21:12.122Z",
+  "expires_at": null
 }
