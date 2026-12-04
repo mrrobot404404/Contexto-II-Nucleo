@@ -14,21 +14,31 @@ from tests.conftest import Lab
 from tests.integration.test_approval_resume import approved
 
 
-async def pg_tool(lab: Lab, command: str, database: str, *args: str) -> None:
+async def pg_tool(lab: Lab, command: str, database: str, archive: Path) -> None:
     assert database.startswith("nucleo_test_")
+    assert command in ("pg_dump", "pg_restore")
     settings = lab.settings
-    proc = await asyncio.create_subprocess_exec(
-        command, "--host", settings.pg_host, "--port", str(settings.pg_port),
-        "--username", "postgres", "--no-password", "--dbname", database, *args,
-        env={**os.environ, "PGPASSWORD": settings.secret("postgres")},
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-    )
-    try:
-        _, stderr = await asyncio.wait_for(proc.communicate(), timeout=60)
-    except TimeoutError:
-        proc.kill()
-        await proc.wait()
-        raise
+    container = os.environ.get("NUCLEO_TEST_PG_CONTAINER")
+    prefix = ["docker", "exec", "-i", "--env", "PGPASSWORD", container] if container else []
+    host = "127.0.0.1" if container else settings.pg_host
+    port = "5432" if container else str(settings.pg_port)
+    args = ["--format=custom"] if command == "pg_dump" else ["--exit-on-error"]
+    # Stream the archive; the matching server-image client never sees host paths.
+    with archive.open("wb" if command == "pg_dump" else "rb") as handle:
+        proc = await asyncio.create_subprocess_exec(
+            *prefix, command, "--host", host, "--port", port,
+            "--username", "postgres", "--no-password", "--dbname", database, *args,
+            env={**os.environ, "PGPASSWORD": settings.secret("postgres")},
+            stdin=handle if command == "pg_restore" else asyncio.subprocess.DEVNULL,
+            stdout=handle if command == "pg_dump" else asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            _, stderr = await asyncio.wait_for(proc.communicate(), timeout=60)
+        except TimeoutError:
+            proc.kill()
+            await proc.wait()
+            raise
     assert proc.returncode == 0, stderr.decode()
 
 
@@ -46,7 +56,7 @@ async def test_p1_presence_logical_restore(lab: Lab, tmp_path: Path) -> None:
     checkpoint = await log.head()
     assert checkpoint.seq > 0 and await log.verificar_cadena(checkpoint)
     archive = tmp_path / "p1b.dump"
-    await pg_tool(lab, "pg_dump", source, "--format=custom", "--file", str(archive))
+    await pg_tool(lab, "pg_dump", source, archive)
     assert archive.stat().st_size > 0
 
     base = lab.settings.model_copy(update={"pg_database": "nucleo"})
@@ -57,7 +67,7 @@ async def test_p1_presence_logical_restore(lab: Lab, tmp_path: Path) -> None:
         await control.execute(f'DROP DATABASE "{source}" WITH (FORCE)')
         assert not await control.fetchval("SELECT 1 FROM pg_database WHERE datname=$1", source)
         await control.execute(f'CREATE DATABASE "{target}"')
-        await pg_tool(lab, "pg_restore", target, "--exit-on-error", str(archive))
+        await pg_tool(lab, "pg_restore", target, archive)
         await restored.connect()
         admin = restored.pools["postgres"]
         assert await admin.fetchval(
