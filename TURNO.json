@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "CTX-TURNO-0015-ORDEN002",
   "agent": "GPT",
   "session": "gpt-orden002-20261204",
@@ -8,7 +8,7 @@
   "scope": "Coordinación documental Issue 14 y espejo Issue 1; sin cambios de código ni despliegue",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Alan autoriza expresamente P1-B y posteriormente P1-C únicamente LAB; informe de consola y tomo R05 recibidos.",
-  "updated_at": "2026-12-04T08:04:35Z",
-  "expires_at": "2026-12-04T09:04:35Z"
+  "evidence": "ORDEN-002 publicada y releída: https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7405483667. Autorización P1/P2 LAB, diagnóstico por transcripción humana, recepción estructural R05; agenda sin cierres por inferencia; código, main y servicios intactos. Acuse Codex pendiente.",
+  "updated_at": "2026-12-04T08:05:24Z",
+  "expires_at": null
 }
