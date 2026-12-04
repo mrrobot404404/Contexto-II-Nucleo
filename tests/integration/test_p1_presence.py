@@ -93,12 +93,13 @@ async def test_gateway_presence_rotation(lab: Lab) -> None:
     admin = lab.pools["postgres"]
     queue = ApprovalQueue(lab.pools["policy"])
     transport = PresenceTransport()
-    timestamp = int(datetime.now(UTC).timestamp())
+    await admin.execute("UPDATE nucleo_lab.human_clock SET last_seen=now()-interval '10 seconds'")
+    timestamp = int(await admin.fetchval("SELECT extract(epoch FROM clock_timestamp())")) - 3
     before = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
 
-    def update(nonce: int) -> Document:
+    def update(nonce: int, stamp: int = timestamp) -> Document:
         return {"update_id": nonce, "message": {"from": {"id": 123},
-                "chat": {"id": 123, "type": "private"}, "date": timestamp,
+                "chat": {"id": 123, "type": "private"}, "date": stamp,
                 "text": "/present"}}
 
     gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue)
@@ -109,8 +110,10 @@ async def test_gateway_presence_rotation(lab: Lab) -> None:
                       presence_signer=lab.presence_signer)
     await gateway.handle(update(101))
     assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
+    confirmed = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+    assert confirmed == datetime.fromtimestamp(timestamp, UTC)
     await admin.execute("UPDATE nucleo_lab.presence_keys SET material=NULL")
-    await gateway.handle(update(102))
+    await gateway.handle(update(102, timestamp + 1))
     assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
     new = PresenceSigner("gateway-v2", b"r" * 32)
     await admin.execute(
@@ -119,5 +122,12 @@ async def test_gateway_presence_rotation(lab: Lab) -> None:
     )
     gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
                       presence_signer=new)
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == confirmed
     await gateway.handle(update(103))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == confirmed
+    await gateway.handle(update(104, timestamp + 1))
     assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == (
+        datetime.fromtimestamp(timestamp + 1, UTC)
+    )
