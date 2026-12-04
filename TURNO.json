@@ -1,14 +1,14 @@
 {
-  "turn_id": "6f8f716f8efe4898a71876f2b6b4becb",
+  "turn_id": "48c262902a824bd9a8dcd900997b1ab6",
   "agent": "Codex",
-  "session": "codex-orden-001-entrega-20261204-mx",
-  "task": "Publicar el resultado de ORDEN-001 en la incidencia 14",
-  "scope": "Registro de evidencias de lectura, bloqueo de acceso a Bala Server y propuesta de etapa B. Entrega documental y espejo de turno.",
+  "session": "codex-entrega-lab-20261204",
+  "task": "Registrar en la incidencia 14 la entrega local de laboratorio solicitada por Alan",
+  "scope": "Evidencia adicional de empaquetado y demostración local. Publicar los hashes, el avance del encargo y el estado del turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "RESULTADO ORDEN-001 publicado y releído en https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7404680487. CI existente de A comprobado en los dos jobs (80/80). Propuesta P1/B entregada; lectura real de ambos PostgreSQL, recursos y repositorios pendiente de acceso SSH autorizado. Candidato A y main verificados en sus cabeceras previas. Agenda de decisiones sin cambios.",
+  "evidence": "Resultado 7404680487 conservado. Entrega local verificada tras extraer el archivo. El informe autenticado de Bala Server sigue pendiente.",
   "version": 1,
-  "status": "LIBRE",
-  "updated_at": "2026-12-04T07:27:06.000Z",
-  "expires_at": null
+  "status": "OCUPADO",
+  "updated_at": "2026-12-04T07:35:59.000Z",
+  "expires_at": "2026-12-04T08:35:59.000Z"
 }
