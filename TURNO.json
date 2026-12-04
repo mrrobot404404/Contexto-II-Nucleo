@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0012",
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0013-GPT-DIR",
   "agent": "GPT",
-  "session": "gpt-p1-a-publicacion-20261203",
-  "task": "Publicar candidato P1 Etapa A exacto auditado",
-  "scope": "11 archivos del parche probado, sin main, sin despliegue ni B/C",
+  "session": "gpt-direccion-20261203",
+  "task": "Dictamen de puertas de producción y relevo de ingeniería",
+  "scope": "Registro documental en issues; sin cambios de código ni main, sin despliegue",
   "work_branch": "lab/gpt-p1-a-candidato",
-  "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
-  "updated_at": "2026-12-03T23:50:10.816Z",
-  "expires_at": null,
-  "evidence": "PR #12 borrador ac9f7bbbf16cc30424256b1dd89329b9b151aa3d, padre R05 f60062fc, árbol 28d7a6258478c8c1667eeb0c18880aa099d1d974, 11/11 blobs exactos, +468/-30. 80/80 LAB locales, dictamen condicional Gemini, limpieza p1a-* confirmada por Alan, hash validacion.log coincide. CI [{\"id\":47230844739,\"status\":\"in_progress\",\"conclusion\":null},{\"id\":47230834209,\"status\":\"in_progress\",\"conclusion\":null}]. Índice Drive actualizado y verificado. Pendiente decisión expresa Alan; B/C no autorizadas. Delta de agenda propuesto: decisión de aceptación LAB de A, después de cotejar condiciones; no se cambia agenda oficial ni se cierra ninguna casilla por inferencia. Sin merge ni despliegue."
+  "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
+  "evidence": "Alan delega dirección y solicita producción hoy. Candidato A congelado. Revisión estática y CI existentes.",
+  "updated_at": "2026-12-04T02:05:20.649Z",
+  "expires_at": "2026-12-04T03:05:20.649Z"
 }
