@@ -7,6 +7,8 @@ import pytest
 
 from adapters.postgres_approval import ApprovalQueue
 from adapters.postgres_log import PostgresDecisionLog
+from adapters.telegram_approval import Gateway
+from core.data import Document
 from core.presence_signature import PresenceSigner
 from tests.conftest import Lab
 
@@ -75,3 +77,47 @@ async def test_presence_privileges_and_key_domain(lab: Lab) -> None:
     with pytest.raises(asyncpg.PostgresError):
         await admin.execute("UPDATE nucleo_lab.approval_signing_key SET secret=$1",
                             lab.presence_signer.key)
+
+
+class PresenceTransport:
+    def __init__(self) -> None:
+        self.messages: list[object] = []
+
+    async def call(self, method: str, payload: Document) -> object:
+        assert method == "sendMessage"
+        self.messages.append(payload["text"])
+        return {"message_id": 1}
+
+
+async def test_gateway_presence_rotation(lab: Lab) -> None:
+    admin = lab.pools["postgres"]
+    queue = ApprovalQueue(lab.pools["policy"])
+    transport = PresenceTransport()
+    timestamp = int(datetime.now(UTC).timestamp())
+    before = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+
+    def update(nonce: int) -> Document:
+        return {"update_id": nonce, "message": {"from": {"id": 123},
+                "chat": {"id": 123, "type": "private"}, "date": timestamp,
+                "text": "/present"}}
+
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue)
+    await gateway.handle(update(100))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == before
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
+                      presence_signer=lab.presence_signer)
+    await gateway.handle(update(101))
+    assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
+    await admin.execute("UPDATE nucleo_lab.presence_keys SET material=NULL")
+    await gateway.handle(update(102))
+    assert transport.messages[-1] == "No se pudo confirmar la presencia LAB."
+    new = PresenceSigner("gateway-v2", b"r" * 32)
+    await admin.execute(
+        "INSERT INTO nucleo_lab.presence_keys(kid,actor_id,material) VALUES($1,123,$2)",
+        new.kid, new.key,
+    )
+    gateway = Gateway(queue, transport, 123, b"c" * 32, presence=queue,
+                      presence_signer=new)
+    await gateway.handle(update(103))
+    assert str(transport.messages[-1]).startswith("Presencia LAB confirmada.")
