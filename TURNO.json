@@ -1,14 +1,14 @@
 {
-  "turn_id": "f83446f9ba0e41418125ac099d1eb2ef",
-  "agent": "Codex",
-  "session": "codex-orden002-p1b-20261204",
-  "task": "Implementar y verificar P1-B de ORDEN-002 en laboratorio",
-  "scope": "Rama B desde A, autenticación de presencia, migración aditiva, pruebas y CI, PR borrador y entrega por etapa en #14. Evaluación de alcance P2 sin cambios innecesarios. C sujeto a evaluación de B.",
-  "work_branch": "lab/codex-p1-b-presencia",
-  "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Revocación expresa del propietario Alan: «Cancela el turno de Codex y asume su trabajo». Captura indica cuota agotada; cinco cambios entregados por texto (dos fragmentos de diff, tres archivos nuevos). Rama remota de Codex sigue en A. No se ha comprobado byte a byte el árbol local ni se ha detenido remotamente el proceso. Rama Codex intacta; no reanudar escritura sin turno nuevo.",
   "version": 1,
-  "status": "LIBRE",
+  "status": "OCUPADO",
+  "turn_id": "CTX-GPT-P1B-20261204-0823",
+  "agent": "GPT",
+  "session": "gpt-relevo-p1b-20261204",
+  "task": "Reconstruir y verificar P1-B de ORDEN-002",
+  "scope": "Recuperación de cinco cambios aportados, pruebas y CI en rama nueva de laboratorio, sin despliegue ni merge",
+  "work_branch": "lab/gpt-p1-b-relevo",
+  "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
+  "evidence": "Autorización expresa de Alan; cierre anterior documentado, sin asumir identidad de Codex; agenda sin cambios.",
   "updated_at": "2026-12-04T08:23:04Z",
-  "expires_at": null
+  "expires_at": "2026-12-04T09:23:04Z"
 }
