@@ -1,14 +1,14 @@
 {
-  "turn_id": "48c262902a824bd9a8dcd900997b1ab6",
-  "agent": "Codex",
-  "session": "codex-entrega-lab-20261204",
-  "task": "Registrar en la incidencia 14 la entrega local de laboratorio solicitada por Alan",
-  "scope": "Evidencia adicional de empaquetado y demostración local. Publicar los hashes, el avance del encargo y el estado del turno.",
+  "version": 1,
+  "status": "OCUPADO",
+  "turn_id": "CTX-TURNO-0015-ORDEN002",
+  "agent": "GPT",
+  "session": "gpt-orden002-20261204",
+  "task": "Registrar autorización humana, diagnóstico y ORDEN-002",
+  "scope": "Coordinación documental Issue 14 y espejo Issue 1; sin cambios de código ni despliegue",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Entrega local de laboratorio registrada y releída en https://github.com/mrrobot404404/Contexto-II-Nucleo/issues/14#issuecomment-7404872873. ZIP y manifiesto verificados, demostraciones aisladas de los dos componentes y página local comprobadas. Falta lectura autenticada del servidor y validación del ciclo conjunto. Agenda de decisiones sin cambios.",
-  "version": 1,
-  "status": "LIBRE",
-  "updated_at": "2026-12-04T07:36:58.000Z",
-  "expires_at": null
+  "evidence": "Alan autoriza expresamente P1-B y posteriormente P1-C únicamente LAB; informe de consola y tomo R05 recibidos.",
+  "updated_at": "2026-12-04T08:04:35Z",
+  "expires_at": "2026-12-04T09:04:35Z"
 }
