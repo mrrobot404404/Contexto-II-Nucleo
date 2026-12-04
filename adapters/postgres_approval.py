@@ -11,6 +11,7 @@ from asyncpg import Pool, Record
 from core.approval import ApprovalState
 from core.approval_signature import ApprovalProof
 from core.data import Conflict, Document, canonical, sha256
+from core.presence_signature import PresenceProof
 
 
 @dataclass(frozen=True)
@@ -127,8 +128,12 @@ class ApprovalQueue:
         )
         return {str(row["estado"]): int(row["total"]) for row in rows}
 
-    async def note_activity(self, at: datetime) -> bool:
-        return bool(await self.pool.fetchval("SELECT nucleo_lab.record_human_activity($1)", at))
+    async def note_activity(self, proof: PresenceProof) -> bool:
+        return bool(await self.pool.fetchval(
+            "SELECT nucleo_lab.verify_presence($1,$2,$3,$4,$5,$6,$7)",
+            proof.version, proof.kid, proof.actor_id, proof.chat_id,
+            proof.timestamp, proof.nonce, proof.signature,
+        ))
 
     async def notices(self) -> list[tuple[UUID, str]]:
         rows = await self.pool.fetch(

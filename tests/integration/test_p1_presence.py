@@ -1,0 +1,77 @@
+import asyncio
+from dataclasses import replace
+from datetime import UTC, datetime
+
+import asyncpg
+import pytest
+
+from adapters.postgres_approval import ApprovalQueue
+from adapters.postgres_log import PostgresDecisionLog
+from core.presence_signature import PresenceSigner
+from tests.conftest import Lab
+
+
+async def test_presence_auth_replay_rotation(lab: Lab) -> None:
+    admin = lab.pools["postgres"]
+    queue = ApprovalQueue(lab.pools["policy"])
+    await admin.execute(
+        "UPDATE nucleo_lab.human_clock SET last_seen=now()-interval '25 hours'",
+    )
+    timestamp = int(datetime.now(UTC).timestamp())
+    proof = lab.presence_signer.sign(123, 123, timestamp, 10)
+    before = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+    assert not await queue.note_activity(replace(proof, signature="0" * 64))
+    assert not await queue.note_activity(replace(proof, chat_id=124))
+    assert not await queue.note_activity(replace(proof, actor_id=124))
+    assert not await queue.note_activity(replace(proof, version=2))
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == before
+    assert await admin.fetchval("SELECT count(*) FROM nucleo_lab.presence_receipts") == 0
+    assert all(await asyncio.gather(*(queue.note_activity(proof) for _ in range(4))))
+    confirmed = await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock")
+    assert confirmed == datetime.fromtimestamp(timestamp, UTC)
+    assert await admin.fetchval("SELECT count(*) FROM nucleo_lab.presence_receipts") == 1
+    assert not await queue.note_activity(lab.presence_signer.sign(123, 123, timestamp-1, 10))
+    await admin.execute("UPDATE nucleo_lab.presence_keys SET material=NULL")
+    assert await queue.note_activity(proof)
+    assert not await queue.note_activity(lab.presence_signer.sign(123, 123, timestamp, 11))
+    with pytest.raises(asyncpg.PostgresError):
+        await admin.execute("UPDATE nucleo_lab.presence_keys SET material=$1",
+                            lab.presence_signer.key)
+    new = PresenceSigner("lab-v2", b"r" * 32)
+    await admin.execute(
+        "INSERT INTO nucleo_lab.presence_keys(kid,actor_id,material) VALUES($1,123,$2)",
+        new.kid, new.key,
+    )
+    assert not await queue.note_activity(new.sign(123, 123, timestamp+600, 12))
+    assert not await queue.note_activity(new.sign(123, 123, timestamp-600, 13))
+    assert await admin.fetchval("SELECT last_seen FROM nucleo_lab.human_clock") == confirmed
+    assert await PostgresDecisionLog(lab.pools["audit"]).verificar_cadena()
+
+
+async def test_presence_privileges_and_key_domain(lab: Lab) -> None:
+    admin = lab.pools["postgres"]
+    for role in ("core", "policy", "executor", "verifier", "audit"):
+        pool = lab.pools[role]
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await pool.fetchval("SELECT material FROM nucleo_lab.presence_keys")
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await pool.fetchval("SELECT nucleo_lab.record_human_activity(clock_timestamp())")
+        assert bool(await admin.fetchval(
+            "SELECT has_function_privilege($1,"
+            "'nucleo_lab.verify_presence(integer,text,bigint,bigint,bigint,bigint,text)',"
+            "'EXECUTE')", role,
+        )) == (role == "policy")
+    assert not await admin.fetchval(
+        """SELECT EXISTS(SELECT 1 FROM pg_proc p,
+           aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl
+           WHERE p.oid='nucleo_lab.verify_presence(integer,text,bigint,bigint,bigint,bigint,text)'
+               ::regprocedure AND acl.grantee=0 AND acl.privilege_type='EXECUTE')""",
+    )
+    with pytest.raises(asyncpg.PostgresError):
+        await admin.execute(
+            "INSERT INTO nucleo_lab.presence_keys(kid,actor_id,material) VALUES('bad',123,$1)",
+            lab.signing_key,
+        )
+    with pytest.raises(asyncpg.PostgresError):
+        await admin.execute("UPDATE nucleo_lab.approval_signing_key SET secret=$1",
+                            lab.presence_signer.key)
