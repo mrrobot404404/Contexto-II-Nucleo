@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-GPT-P1B-AUD-FIX-RELEVO-02",
-  "agent": "GPT",
-  "session": "gpt-chat-continuidad-20261204-0258",
-  "task": "Correcciones auditoría Gemini P1-B",
-  "scope": "LAB exclusivamente, sin merge ni despliegue",
-  "work_branch": "lab/gpt-p1b-audit-fix",
-  "base": "a9942d4dca26b1e82979aaef1824b3767ff0c0cf",
-  "evidence": "Conciliación por el publicador bajo la nueva orden expresa de Alan de adquirir el turno exclusivo de Bala. GPT entregó su ingeniería congelada en #14 comentario 7406752116. Se verificaron PR #16, rama b346dd108206e5a574d8a54c6e3153840930c447 y CI #74 verde. El turno estaba vencido. Se preservan PR, auditoría pendiente y copia local de ORDEN-002.",
-  "updated_at": "2026-12-04T17:05:43.000Z",
-  "expires_at": null
+  "status": "OCUPADO",
+  "turn_id": "04f94e315f7a4ff2b739bee6d23ef285",
+  "agent": "Codex",
+  "session": "codex-bala-real-lab-20261204",
+  "task": "Integrar y medir la primera inferencia real de Bala con GPT-OSS 20B",
+  "scope": "Implementación local separada de Bala, loopback, datos sintéticos, concurrencia/recuperación, memoria persistente y entrega de evidencias. El SHA compartido es referencia de coordinación de Núcleo; la base de código de Bala es su payload v0.7.1 f4be8463.",
+  "work_branch": "lab/bala-real-ollama",
+  "base": "b346dd108206e5a574d8a54c6e3153840930c447",
+  "evidence": "ERP respaldado en su propia carpeta, commit de desarrollo e29f771; Ollama y gpt-oss:20b verificados en loopback. Recuperación explícita del turno GPT anterior en af7f11b930779014aceeb3fd1ce3cc683331d328.",
+  "updated_at": "2026-12-04T17:06:23.000Z",
+  "expires_at": "2026-12-04T18:06:23.000Z"
 }
