@@ -132,7 +132,8 @@ async def test_absencia_congela_sin_revocar_expirados(lab: Lab) -> None:
     )
     assert await resumer(lab).resume(approval) == "ABSENT"
     queue = ApprovalQueue(lab.pools["policy"])
-    assert await queue.note_activity(datetime.now(UTC))
+    proof = lab.presence_signer.sign(123, 123, int(datetime.now(UTC).timestamp()), 1)
+    assert await queue.note_activity(proof)
     assert await owner.fetchval(
         "SELECT expires_at>clock_timestamp() FROM nucleo_lab.approval_requests WHERE approval_id=$1",
         approval,

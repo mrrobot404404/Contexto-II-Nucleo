@@ -25,6 +25,7 @@ from core.approval_signature import ApprovalProof, sign_approval
 from core.data import Document, canonical, sha256
 from core.fsm import State
 from core.permissions import Principal
+from core.presence_signature import PresenceSigner
 from core.reservas import ReservaTipo
 from main import SCHEMAS
 from tests.fixtures import create_request
@@ -58,6 +59,7 @@ class Lab:
         self.pools: dict[str, asyncpg.Pool] = {}
         self.project = uuid4()
         self.signing_key = secrets.token_bytes(32)
+        self.presence_signer = PresenceSigner("lab-v1", secrets.token_bytes(32))
         self.permissions = load_permissions(Path("config/permissions.yaml"))
         self.principal = Principal(settings.producer_id, "core")
         self.bus = Schema202012(SCHEMAS / "event-bus.schema.json")
@@ -97,6 +99,13 @@ class Lab:
     async def seed(self) -> None:
         await self.pools["postgres"].execute(
             "INSERT INTO nucleo_lab.approval_signing_key VALUES(true,$1)", self.signing_key,
+        )
+        await self.pools["postgres"].execute(
+            "INSERT INTO nucleo_lab.presence_operator VALUES(true,123)",
+        )
+        await self.pools["postgres"].execute(
+            "INSERT INTO nucleo_lab.presence_keys(kid,actor_id,material) VALUES($1,123,$2)",
+            self.presence_signer.kid, self.presence_signer.key,
         )
         await self.pools["postgres"].execute(
             "INSERT INTO nucleo_lab.projects VALUES ($1,'Lab','Pruebas','active',300,50)",

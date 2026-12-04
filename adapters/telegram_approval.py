@@ -24,6 +24,7 @@ from config.settings import Settings
 from core.approval import ApprovalState
 from core.approval_signature import ApprovalProof, sign_approval
 from core.data import Conflict, Document
+from core.presence_signature import MAX_BIGINT, PresenceProof, PresenceSigner
 
 
 class Queue(Protocol):
@@ -39,7 +40,7 @@ class Queue(Protocol):
 
 
 class Presence(Protocol):
-    async def note_activity(self, at: datetime) -> bool: ...
+    async def note_activity(self, proof: PresenceProof) -> bool: ...
     async def notices(self) -> list[tuple[UUID, str]]: ...
     async def mark_notice(self, approval_id: UUID) -> None: ...
 
@@ -107,6 +108,7 @@ class Gateway:
         self, queue: Queue, transport: Transport, user_id: int, key: bytes,
         presence: Presence | None = None, deliveries: Deliveries | None = None,
         signing_key: bytes | None = None,
+        presence_signer: PresenceSigner | None = None,
     ) -> None:
         if user_id <= 0 or len(key) < 32:
             raise ValueError("Se requiere usuario autorizado y clave de al menos 32 bytes")
@@ -117,6 +119,9 @@ class Gateway:
         self.signing_key = signing_key
         if signing_key is not None and (len(signing_key) != 32 or signing_key == key):
             raise ValueError("Clave de aprobación independiente requerida")
+        if presence_signer is not None and presence_signer.key in (key, signing_key):
+            raise ValueError("Clave de presencia independiente requerida")
+        self.presence_signer = presence_signer
         self.presence = presence
         self.deliveries = deliveries
         self.sent: set[tuple[UUID, str]] = set()
@@ -267,10 +272,17 @@ class Gateway:
             return
         command = message.get("text")
         stamp = message.get("date")
-        if self.presence is not None and type(stamp) is int and 0 < stamp < 4_102_444_800:
-            await self.presence.note_activity(datetime.fromtimestamp(stamp, UTC))
+        nonce = update.get("update_id")
+        confirmed = False
+        if (self.presence is not None and self.presence_signer is not None
+                and type(stamp) is int and 0 < stamp < 4_102_444_800
+                and type(nonce) is int and 0 <= nonce <= MAX_BIGINT):
+            presence_proof = self.presence_signer.sign(self.user_id, self.user_id, stamp, nonce)
+            confirmed = await self.presence.note_activity(presence_proof)
         if command == "/present":
-            await self.reply(update, "Presencia LAB recibida; las solicitudes deben revalidarse.")
+            result = ("Presencia LAB confirmada. Las solicitudes requieren revalidación."
+                      if confirmed else "No se pudo confirmar la presencia LAB.")
+            await self.reply(update, result)
             return
         if command in ("/status", "/digest"):
             await self.queue.expire_due()
@@ -346,15 +358,25 @@ async def supervise(
             await sleep(delay)
 
 
+def private_signing_key(path: Path) -> bytes:
+    with path.open(encoding="ascii") as handle:
+        if os.fstat(handle.fileno()).st_mode & 0o077:
+            raise ValueError("La clave de firma requiere permisos privados")
+        return bytes.fromhex(handle.read().strip())
+
+
 async def run() -> None:
     settings = Settings()
     user_id = int(os.environ["NUCLEO_TELEGRAM_USER_ID"])
     token = settings.secret("telegram-token")
     key = settings.secret("telegram-callback-key").encode()
     signing_path = Path(os.environ["NUCLEO_APPROVAL_SIGNING_KEY_FILE"])
-    if signing_path.stat().st_mode & 0o077:
-        raise ValueError("La clave de aprobación requiere permisos privados")
-    signing_key = bytes.fromhex(signing_path.read_text(encoding="ascii").strip())
+    signing_key = private_signing_key(signing_path)
+    kid = os.environ.get("NUCLEO_PRESENCE_KID")
+    key_file = os.environ.get("NUCLEO_PRESENCE_SIGNING_KEY_FILE")
+    if bool(kid) != bool(key_file):
+        raise ValueError("Configuración de firma de presencia incompleta")
+    signer = PresenceSigner(kid, private_signing_key(Path(key_file))) if kid and key_file else None
     pg_url = settings.pg_url("policy")
     state = PollState()
 
@@ -365,7 +387,7 @@ async def run() -> None:
                 queue = ApprovalQueue(pool)
                 ledger = Deliveries(pool, user_id)
                 gateway = Gateway(queue, api, user_id, key, presence=queue, deliveries=ledger,
-                                  signing_key=signing_key)
+                                  signing_key=signing_key, presence_signer=signer)
                 # A single consumer owns getUpdates; the PG session releases the lock on loss.
                 async with pool.acquire() as owner:
                     await owner.execute("SELECT pg_advisory_lock(80306,hashtext($1))", str(user_id))
