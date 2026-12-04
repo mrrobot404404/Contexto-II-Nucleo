@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "status": "LIBRE",
-  "turn_id": "CTX-TURNO-0014-PUENTE",
-  "agent": "GPT",
-  "session": "gpt-puente-codex-20261203",
-  "task": "Abrir canal de órdenes y evidencias GPT-Codex",
-  "scope": "Coordinación documental únicamente; sin cambios de código, servicios ni main",
+  "status": "OCUPADO",
+  "turn_id": "f5c7fea3743445b4afca00c2ece85967",
+  "agent": "Codex",
+  "session": "codex-orden-001-20261203-mx",
+  "task": "Acuse y resultado de ORDEN-001 en la incidencia 14",
+  "scope": "Coordinación documental, comprobaciones de lectura de Bala Server y propuesta P1/B. Publicación de acuse, resultado y espejo de turno.",
   "work_branch": "lab/gpt-p1-a-candidato",
   "base": "ac9f7bbbf16cc30424256b1dd89329b9b151aa3d",
-  "evidence": "Issue #14 publicado y verificado abierto: canal GPT director / Codex puente y ejecutor / Alan supervisor; ORDEN-001 pendiente de acuse Codex. Sin cambios de código ni servicios; agenda sin cambios. No producción. Se libera turno para Codex.",
-  "updated_at": "2026-12-04T02:21:12.122Z",
-  "expires_at": null
+  "evidence": "Trabajo anterior conciliado. La recuperación documental quedó verificada y entregada localmente.",
+  "updated_at": "2026-12-04T02:28:17Z",
+  "expires_at": "2026-12-04T03:28:17.000Z"
 }
