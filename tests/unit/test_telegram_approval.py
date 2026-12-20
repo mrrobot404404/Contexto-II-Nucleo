@@ -30,7 +30,8 @@ class FakeQueue:
         return {self.item.state.value: 1}
 
     async def decide(
-        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str
+        self, approval_id: UUID, expected_hash: str, decision: ApprovalState, actor: str,
+        attempt_id: UUID | None = None,
     ) -> ApprovalState:
         assert approval_id == self.item.id and expected_hash == self.item.payload_hash
         assert actor == "telegram:123"
