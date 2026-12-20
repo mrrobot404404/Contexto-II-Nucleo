@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "OCUPADO",
+  "status": "LIBRE",
   "turn_id": "ce989aa4d67847d499d6fc9c4d090f7f",
   "agent": "Codex",
   "session": "codex-lab-retry-20261220",
@@ -8,7 +8,7 @@
   "scope": "Gateway y pruebas sinteticas LAB, sin Bala",
   "work_branch": "lab/gpt-correcciones-r04",
   "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
-  "evidence": "Alan autoriza a Codex como publicador LAB",
-  "updated_at": "2026-12-20T19:27:20.623000+00:00",
-  "expires_at": "2026-12-20T20:27:20.623000+00:00"
+  "evidence": "PR #8 1c2372dc1d6979dff0629e7772ff9b245d595ca8 CI verde 50669781080, 34 unitarias OK, limpio, agenda sin cambios. Pendiente corregir mktree Windows. Bala sin conciliar.",
+  "updated_at": "2026-12-20T19:31:09.122046+00:00",
+  "expires_at": null
 }
