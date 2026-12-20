@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "OCUPADO",
+  "turn_id": "ce989aa4d67847d499d6fc9c4d090f7f",
+  "agent": "Codex",
+  "session": "codex-lab-retry-20261220",
+  "task": "Corregir Retry-After HTTP 429",
+  "scope": "Gateway y pruebas sinteticas LAB, sin Bala",
+  "work_branch": "lab/gpt-correcciones-r04",
+  "base": "f60062fc6c461303204bfb26cf33a2b3460f1190",
+  "evidence": "Alan autoriza a Codex como publicador LAB",
+  "updated_at": "2026-12-20T19:27:20.623000+00:00",
+  "expires_at": "2026-12-20T20:27:20.623000+00:00"
+}
