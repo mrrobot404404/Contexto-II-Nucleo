@@ -97,3 +97,24 @@ async def test_http_delivery_failure_classification(status: int, error: type[Exc
     assert type(caught.value) is error
     if isinstance(caught.value, RetryableSend):
         assert caught.value.delay == 123
+
+
+@pytest.mark.parametrize(("header", "body", "expected"), [
+    ("120", 30, 120),
+    ("invalid", 30, 30),
+    ("invalid", -1, 0),
+    ("86400", 1, 86400),
+    ("86401", 1, 86400),
+    ("9" * 400, 1, 86400),
+    ("", 999999999999999, 86400),
+])
+async def test_retry_after_bounds(header: str, body: int, expected: int) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429, headers={"Retry-After": header}, json={"parameters": {"retry_after": body}},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        with pytest.raises(RetryableSend) as caught:
+            await TelegramAPI(client, "synthetic").call("sendMessage", {})
+    assert caught.value.delay == expected

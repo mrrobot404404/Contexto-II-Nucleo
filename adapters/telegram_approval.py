@@ -61,6 +61,9 @@ class TelegramConfigurationError(RuntimeError):
     """Fallo permanente; detener en vez de reintentar indefinidamente."""
 
 
+MAX_RETRY_AFTER_SECONDS = 24 * 60 * 60
+
+
 class TelegramAPI:
     def __init__(self, client: httpx.AsyncClient, token: str) -> None:
         self.client = client
@@ -85,7 +88,9 @@ class TelegramAPI:
                         retry_after = str(exc.response.json()["parameters"]["retry_after"])
                     except (ValueError, TypeError, KeyError):
                         retry_after = ""
-                raise RetryableSend(float(retry_after) if retry_after.isdecimal() else 0) from None
+                # Limitar antes de convertir a timedelta o programar el sondeo.
+                delay = min(MAX_RETRY_AFTER_SECONDS, float(retry_after)) if retry_after.isdecimal() else 0
+                raise RetryableSend(delay) from None
             if method == "answerCallbackQuery" and status == 400:
                 if "query is too old" in exc.response.text.lower():
                     return None
